@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GESTES, estLarge, telephone } from './commun.js';
 const DUO = {
-  margherita: ['#1B2BFF', '#E6FF3D'], quattro: ['#C72605', '#FFEAFB'], regina: ['#005C42', '#FFB4EC'], parma: ['#6A1BE0', '#86FFC0'], diavola: ['#0B0B12', '#FF7440'],
+  margherita: ['#1B2BFF', '#E6FF3D'], quattro: ['#C72605', '#FFEAFB'], regina: ['#005C42', '#FFB4EC'], parma: ['#6A1BE0', '#86FFC0'], diavola: ['#0B0B12', '#FF8355'],
 };
 const SOMBRE = { margherita: '#0A1199', quattro: '#6E1002', regina: '#003826', parma: '#36088A', diavola: '#050509' };
 const BRAS = [[1.14, 0.4], [1.24, 2.5], [1.34, 4.6], [1.45, 0.9], [1.56, 3.2], [1.68, 5.3], [1.8, 1.9], [1.14, 3.6], [1.34, 1.4], [1.56, 0.1], [1.8, 4.9]];
