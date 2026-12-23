@@ -59,7 +59,7 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048 } = {}) 
     for (const p of pretes.values()) p.groupe.visible = false;
     for (const v of visibles) {
       const p = pretes.get(v.id); if (!p) continue;
-      p.groupe.visible = true; p.groupe.position.set(v.x, 0, 0); p.groupe.rotation.y = v.angle;
+      p.groupe.visible = true; p.groupe.position.set(v.x, 0, 0); p.groupe.rotation.y = v.angle; p.jour.value = v.jour ?? 1;
     }
     renderer.info.reset();
     renderer.render(scene, camera);

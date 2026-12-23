@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   let t = 0;
   for (const x of ps) {
     if (x[0] === 'i') { const v = +x.slice(1); await p.evaluate((n) => { for (let i = 0; i < n; i++) { const m = __carte.moteur, d = m.dessiner; if (i < n - 1) m.dessiner = () => {}; __carte.avancer(1 / 60); m.dessiner = d; } }, Math.round((v - t) * 60)); t = v; }
-    else await p.evaluate((v) => { const c = __carte; const m = c.moteur, d = m?.dessiner; if (m) m.dessiner = () => {}; c.roue.p = c.roue.cible = 0; c.roue.v = 0; for (let i = 0; i < 200; i++) c.avancer(1 / 60); if (m) m.dessiner = d; c.roue.p = v; c.peindre(); }, +x);
+    else await p.evaluate((v) => { const c = __carte; const z = v >= 100 ? 1 : 0; v = z ? v - 100 : v; c.zoom.z = c.zoom.cible = z; c.cadrer(); const m = c.moteur, d = m?.dessiner; if (m) m.dessiner = () => {}; c.roue.p = c.roue.cible = 0; c.roue.v = 0; for (let i = 0; i < 200; i++) c.avancer(1 / 60); if (m) m.dessiner = d; c.roue.p = v; c.peindre(); }, +x);
     await p.screenshot({ path: `${dir}/${process.env.STYLE || "controra"}_${l}_${x}.png` });
   }
   console.log(taille, JSON.stringify(await p.evaluate(() => __carte.g.mesure))); await b.close();

@@ -1,5 +1,5 @@
 // CONTRORA. L'heure chaude de la sieste : la pizza est le soleil, le milieu de l'écran l'horizon, le verre la mer. Cinq pizzas, cinq heures du jour.
-import { GESTES, estLarge, telephone } from './commun.js';
+import { GESTES, fiche, scene } from './commun.js';
 const CIEL = {
   margherita: ['#FFE9B0', '#FFCB8A', '#FFA184', '#F67F98', '#CF68B0', '#9A5BC4', '#6A4DB8'], // l'aube
   quattro: ['#F4FFF0', '#C4F5EE', '#8BE4F0', '#52CBF0', '#25A9EA', '#1583DB', '#0E62C6'],    // midi
@@ -15,19 +15,7 @@ export default {
   teintes: { '--mer': (id) => MER[id], '--lueur': (id) => CIEL[id][1] },
   lumiere: { env: 0.62, cle: 2.7, teinte: '#fff4e4', rebond: 0.35 },
   lettres: { nom: [GESTES.sombre, 0, 0.88, 0.38], ing: [GESTES.sombre, 0.08, 0.95, 0.42], prix: [GESTES.sombre, 0.16, 1, 0.5] },
-  composer(W, H) {
-    if (!estLarge(W, H)) {
-      const o = telephone(W, H); const L = W - 2 * o.marge; const prix = Math.round(46 * o.k); o.eclat = H * 0.17;
-      o.texte = { largeur: L, nomL: L, nomMax: 64 * o.k, etirement: 150, prix, gouttiere: 16, lignes: 3, paliers: [17, 16, 15, 14, 13].map((v) => (o.k > 1.1 ? Math.round(v * o.k) : v)),
-        placer: ({ corps, hi }) => { const bloc = Math.max(hi, prix); return { '--ing-bas': 26 + bloc - hi, '--prix-bas': 26 + bloc - prix * 0.98, '--nom-bas': 31 + bloc - corps * 0.02 }; } };
-      return o;
-    }
-    // grand écran : l'horizon descend, le soleil est haut, le nom s'étale sur l'eau, la fiche passe à droite
-    const horizon = Math.round(H * 0.665), mer = H - horizon, marge = Math.round(Math.max(24, W * 0.035)), bas = Math.round(H * 0.04), L = W - 2 * marge, ingL = Math.round(Math.min(L * 0.27, 420));
-    return { W, H, large: true, cx: W / 2, cy: H * 0.5, rayon: H * 0.455, horizon, marge, haut: Math.round(marge * 0.8), bas, eclat: mer * 0.17,
-      texte: { largeur: L, nomL: L - ingL - Math.max(28, W * 0.04), nomMax: mer * 0.62, etirement: 150, prix: Math.round(Math.min(mer * 0.27, W * 0.06)), ingL, lignes: 3, paliers: [22, 20, 18, 17, 16, 15, 14, 13].filter((v) => v <= Math.max(13, mer * 0.075)),
-        placer: ({ corps, hi }) => ({ '--nom-bas': Math.round((mer - bas - corps * 1.2) * 0.3), '--ing-bas': Math.round(mer * 0.11), '--prix-bas': Math.round(mer * 0.145 + hi) }) } };
-  },
+  composer(W, H) { const o = fiche(scene(W, H), { nom: [64, 0.5], prix: [46, 1], etirement: 150 }); o.eclat = o.mer * 0.24; return o; },
   tons: CIEL,
   // des anneaux de couleur autour de chaque soleil ; quand deux soleils se croisent, leurs anneaux fusionnent
   glsl: /* glsl */`vec3 couleur(vec2 p){
@@ -46,7 +34,7 @@ export default {
     const soleils = [0, 1].map(() => { const el = document.createElement('div'); el.className = 'soleil'; const barre = document.createElement('i'); el.append(barre); const traits = TRAITS.map(() => { const t = document.createElement('i'); el.append(t); return t; }); racine.append(el); return { el, barre, traits }; });
     return (vus, g) => soleils.forEach((s, n) => {
       const v = vus[n]; const R = g.rayon; const la = v && Math.abs(v.dx) < g.W / 2 + R * 0.75; s.el.style.display = la ? '' : 'none'; if (!la) return;
-      s.el.style.transform = `translateX(${(g.cx + v.dx).toFixed(2)}px)`;
+      s.el.style.opacity = Math.max(0, 1 - v.loin * 1.15).toFixed(3); s.el.style.transform = `translateX(${(g.cx + v.dx).toFixed(2)}px)`;
       s.barre.style.cssText = `left:${-R * 0.72}px;width:${R * 1.44}px;top:-1px;height:3px;background:radial-gradient(closest-side,#fff,rgb(255 255 255/.75) 40%,transparent)`;
       s.traits.forEach((t, i) => { const { y, l, x } = TRAITS[i]; const vif = 0.72 + 0.28 * Math.sin(v.angle * (2 + (i % 3)) + i * 2.1);
         t.style.cssText = `left:${(x - l / 2) * R}px;width:${l * R}px;top:${y * R}px;height:${i < 3 ? 2 : 1.5}px;opacity:${(y * R > g.eclat ? 0 : 0.5 * Math.exp(-i * 0.17) * vif).toFixed(3)};transform:scaleX(${vif.toFixed(3)})`; });

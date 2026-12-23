@@ -1,7 +1,7 @@
 import './style.css';
 import { CARTE, N, modulo } from './carte.js';
 import { STYLES } from './styles/index.js';
-import { doux } from './styles/commun.js';
+import { doux, entiere } from './styles/commun.js';
 import { creerRoue } from './roue.js';
 import { creerTexte, listeEcrite, prixEcrit } from './texte.js';
 import { fondre } from './couleur.js';
@@ -24,12 +24,26 @@ let pret = false, finesse = 1;
 /* ---------- mesures ---------- */
 function mesurer() {
   const W = innerWidth, H = document.documentElement.clientHeight;
-  g = style.composer(W, H); g.pas ??= 2.1 * g.rayon; // écart entre deux centres, en px
+  const place = mer.style.transform; mer.style.transform = 'none'; if (texte) texte.degager(0); g = style.composer(W, H); g.pas ??= 2.1 * g.rayon; // écart entre deux centres, en px
   const s = document.documentElement.style; const px = (k, v) => s.setProperty(k, `${v}px`);
   px('--horizon', g.horizon); px('--marge', g.marge); px('--haut', g.haut); px('--bas', g.bas);
   px('--cote', g.carte ? (W - g.carte[0]) / 2 : 0); px('--sous', g.carte ? g.carte[1] : 0);
   g.mesure = texte.mesurer(g.texte);
-  if (moteur) { g.dpr = Math.min(devicePixelRatio || 1, tactile ? 2.5 : 2) * finesse; moteur.taille(W, H, g.dpr); moteur.cadrer(g); fond.cadrer(g); extra?.cadrer(g); }
+  mer.style.transform = place;
+  const e = enseigne.getBoundingClientRect(); g.enseigne = { x: e.left + e.width / 2, y: e.top + e.height / 2, z: e.width / 2, w: e.height / 2 };
+  g.repos = { rayon: g.rayon, cy: g.cy, pas: g.pas }; g.plein = g.large ? null : entiere(g, g.mesure.corps); if (g.large) zoom.z = zoom.cible = 0;
+  if (moteur) { g.dpr = Math.min(devicePixelRatio || 1, tactile ? 2.5 : 2) * finesse; moteur.taille(W, H, g.dpr); }
+  cadrer();
+}
+/** Place la vue entre la fiche (zoom 0) et la pizza entière (zoom 1). */
+const zoom = { z: 0, v: 0, cible: 0 };
+function cadrer() {
+  const z = zoom.z; g.z = z;
+  if (g.plein) { g.rayon = g.repos.rayon + (g.plein.rayon - g.repos.rayon) * z; g.cy = g.repos.cy + (g.plein.cy - g.repos.cy) * z; g.pas = g.repos.pas * g.rayon / g.repos.rayon; }
+  const seul = Math.max(0, 1 - z * 1.6); enseigne.style.opacity = z ? seul.toFixed(3) : ''; enseigne.style.visibility = seul ? '' : 'hidden';
+  const chute = g.H - g.horizon + 40; site.classList.toggle('zoom', z !== 0); site.classList.toggle('plein', z > 0.995);
+  texte.degager(z, g.plein ? g.plein.nom - g.mesure.nomHaut : 0, chute); $('.verre').style.transform = eclats.style.transform = z ? `translateY(${(z * chute).toFixed(2)}px)` : '';
+  if (moteur) { moteur.cadrer(g); fond.cadrer(g); extra?.cadrer(g); }
   for (const im of fixes.children) Object.assign(im.style, { left: `${g.cx}px`, top: `${g.cy}px`, width: `${g.rayon * 2.2}px`, height: `${g.rayon * 2.2}px` });
 }
 
@@ -50,6 +64,7 @@ function peindreHaut(c) {
 }
 
 /* ---------- une image ---------- */
+let derniers = [];
 function peindre() {
   if (!style || !g) return;
   const { p } = roue; const k0 = Math.floor(p + 1e-6); const f = Math.max(0, p - k0);
@@ -63,6 +78,8 @@ function peindre() {
   let liste = vus;
   if (reduit) { const n = Math.round(p); const r = CARTE[modulo(n)]; liste = [{ id: r.id, k: n, x: 0, dx: 0, angle: r.angle * rad, loin: 0 }]; }
   const proches = [...liste].sort((a, b) => a.loin - b.loin).slice(0, 3);
+  derniers = liste;
+  const nuit = style.penombre ?? 0.1; for (const v of liste) v.jour = 1 - nuit * doux(v.loin);
   if (moteur) {
     const voile = reduit ? doux(Math.abs(1 - 2 * f)) : 1; canvas.style.opacity = voile === 1 ? '' : voile;
     const places = proches.map((v) => ({ id: v.id, x: g.cx + v.dx, y: g.cy, loin: v.loin, angle: v.angle }));
@@ -90,6 +107,11 @@ function avancer(dt) {
     }
     vif = true;
   }
+  if (zoom.z !== zoom.cible || zoom.v) {
+    if (reduit) { zoom.z = zoom.cible; zoom.v = 0; } else for (let i = 0; i < 4; i++) { zoom.v += (-190 * (zoom.z - zoom.cible) - 24 * zoom.v) * dt / 4; zoom.z += zoom.v * dt / 4; }
+    if (Math.abs(zoom.z - zoom.cible) < 0.0006 && Math.abs(zoom.v) < 0.01) { zoom.z = zoom.cible; zoom.v = 0; }
+    cadrer(); vif = true;
+  }
   peindre();
   return vif;
 }
@@ -109,16 +131,18 @@ function dire() {
 
 /* ---------- gestes ---------- */
 const disponible = (k) => !moteur || moteur.pretes.has(CARTE[modulo(k)].id);
-let doigt = null, x0 = 0;
+let doigt = null, x0 = 0, parcouru = 0;
 const BORD = 24; // laissé au geste « retour » de l'iPhone
+let lancee = false; // elle roulait quand on l'a touchée : le doigt l'attrape, il ne l'agrandit pas
 site.addEventListener('pointerdown', (e) => {
+  if (doigt === null) { parcouru = 0; lancee = Math.abs(roue.p - roue.cible) > 0.02; }
   if (!pret || !style || doigt !== null || e.button > 0 || e.target.closest('a') || (e.pointerType === 'touch' && e.clientX < BORD)) return;
   doigt = e.pointerId; x0 = e.clientX; entree = false; roue.saisir(e.timeStamp); document.body.classList.add('tenue');
   try { site.setPointerCapture(doigt); } catch { /* pointeur déjà parti */ }
 });
 addEventListener('pointermove', (e) => {
   if (e.pointerId !== doigt) return;
-  let dp = -(e.clientX - x0) / g.pas; x0 = e.clientX;
+  parcouru += Math.abs(e.clientX - x0); let dp = -(e.clientX - x0) / g.pas; x0 = e.clientX;
   const vers = dp > 0 ? Math.floor(roue.p + 1e-6) + 1 : Math.ceil(roue.p - 1e-6) - 1;
   if (!disponible(vers)) dp *= 0.12; // la voisine n'est pas encore là : la roue résiste
   roue.suivre(dp, e.timeStamp); reveiller();
@@ -131,8 +155,19 @@ const lacher = (e) => {
 };
 addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
 const pas = (n) => { if (!pret || !style || roue.tenue || !disponible(roue.cible + n)) return; entree = false; roue.pas(n); reveiller(); };
-addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pas(1); else if (e.key === 'ArrowLeft') pas(-1); else if (e.key === 'Escape' && style) location.hash = ''; });
-$('#avant').onclick = () => pas(-1); $('#apres').onclick = () => pas(1);
+const agrandir = (oui) => { if (!pret || !style || !g.plein) return; zoom.cible = oui ? 1 : 0; reveiller(); };
+/** Quelle pizza est sous le doigt ? */
+const surVerre = (x, y) => { const r = $('.verre').getBoundingClientRect(); return !zoom.cible && x >= r.left && x <= r.right && y >= r.top; };
+const touchee = (x, y) => surVerre(x, y) ? undefined : derniers.filter((v) => Math.hypot(x - g.cx - v.dx, y - g.cy) < g.rayon * 1.05).sort((a, b) => a.loin - b.loin)[0];
+// Un toucher sans glisser : une voisine arrive en roulant ; celle du centre s'agrandit (téléphone), un second toucher la range.
+site.addEventListener('click', (e) => {
+  if (!pret || !style || e.target.closest('a, button') || parcouru > 8) return;
+  const v = touchee(e.clientX, e.clientY);
+  if (v && v.k !== roue.cible) pas(v.k - roue.cible); else if (lancee) return; else if (zoom.cible) agrandir(false); else if (v) agrandir(true);
+});
+site.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || doigt !== null || !g || !style) return; const v = touchee(e.clientX, e.clientY); site.classList.toggle('voisine', !!v && v.k !== roue.cible); });
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pas(1); else if (e.key === 'ArrowLeft') pas(-1); else if (e.key === 'Escape' && zoom.cible) agrandir(false); else if (e.key === 'Escape' && style) location.hash = ''; });
+$('#avant').onclick = () => pas(-1); $('#apres').onclick = () => pas(1); $('#entiere').onclick = () => agrandir(!zoom.cible);
 // la page ne défile ni ne rebondit ; le bord gauche reste au système
 let bord = false;
 addEventListener('touchstart', (e) => { bord = e.touches[0].clientX < BORD; }, { passive: true });
@@ -160,7 +195,7 @@ async function router() {
   if (moi !== tour) return;
   style = voulu; texte = creerTexte($('.texte'), style, { reduit }); eclats.textContent = ''; decor = style.decor?.(eclats) ?? null; dit = '';
   if (moteur) { fond = creerFond(style); extra = style.monter?.(fond) ?? null; moteur.habiller(fond, style.lumiere); }
-  roue.tenue = false; roue.v = 0; roue.cible = 0; doigt = null; entree = !!moteur && !reduit; roue.p = avantP = entree ? -1 : 0; vp = 0; maree = moteur && !reduit ? 0 : 1; leve = vMaree = 0;
+  zoom.z = zoom.v = zoom.cible = 0; roue.tenue = false; roue.v = 0; roue.cible = 0; doigt = null; entree = !!moteur && !reduit; roue.p = avantP = entree ? -1 : 0; vp = 0; maree = moteur && !reduit ? 0 : 1; leve = vMaree = 0;
   mesurer(); peindre(); canvas.style.visibility = ''; pret = true; if (!essai) reveiller();
 }
 async function preparer() {
@@ -189,5 +224,5 @@ const moteurPret = preparer();
 let attente = 0;
 addEventListener('resize', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(() => { if (!style || !g) return; mesurer(); peindre(); }); });
 addEventListener('hashchange', router);
-window.__carte = { STYLES, roue, avancer, peindre, get g() { return g; }, get moteur() { return moteur; }, get etat() { return { maree, leve, entree, pret, tourne, style: style?.id }; }, CARTE };
+window.__carte = { STYLES, roue, zoom, cadrer, avancer, peindre, get g() { return g; }, get moteur() { return moteur; }, get etat() { return { maree, leve, entree, pret, tourne, style: style?.id }; }, CARTE };
 router();

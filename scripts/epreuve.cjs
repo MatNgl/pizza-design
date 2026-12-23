@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const id = process.argv[2]; const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 390, height: 673 } }); const err = [];
   p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|parallel_shader/.test(m.text()) && err.push(m.text()));
-  await p.goto(`http://localhost:${process.env.PORT || 5190}/#${id}`); await p.waitForFunction('window.__toutPret && window.__carte.etat.pret', null, { timeout: 60000 });
+  await p.goto(`http://localhost:${process.env.PORT || 5191}/#${id}`); await p.waitForFunction('window.__toutPret && window.__carte.etat.pret', null, { timeout: 60000 });
   await p.addStyleTag({ content: '.verre{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' }); const partie = process.argv[3];
   await p.evaluate(() => {
     const c = __carte; window.R = { n: 0, glisse: 0, direct: 0, ecart: 0, max: 0, fautes: [] }; let av = null;

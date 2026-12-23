@@ -19,13 +19,19 @@ const DIFFUSION = /* glsl */`#include <lights_fragment_begin>
 }
 #endif`;
 
-function matiere(source, nom, contact) {
+function matiere(source, nom, contact, jour) {
   const m = source.clone();
   const [chair, teinte] = CHAIR[nom] ?? [0.2, '#ffe0c0'];
   m.onBeforeCompile = (s) => {
     s.uniforms.uChair = { value: chair }; s.uniforms.uTeinte = { value: new THREE.Color(teinte) };
     s.fragmentShader = s.fragmentShader.replace('void main() {', `${ENTETE}void main() {`).replace('#include <lights_fragment_begin>', DIFFUSION);
+    s.uniforms.uJour = jour;
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uJour;\nvoid main() {').replace('#include <opaque_fragment>', 'outgoingLight *= uJour;\n#include <opaque_fragment>');
     if (!contact) return;
+    // fromage fondu : clair et peu coloré, donc plus lisse et plus brillant que la pâte
+    s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+{ float h = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); float b = min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) );
+  roughnessFactor *= 1. - .38 * smoothstep( .50, .72, h ) * smoothstep( .42, .60, b / h ); }`);
     s.uniforms.uContact = { value: contact };
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uContact;\nvoid main() {')
       .replace('#include <aomap_fragment>', /* glsl */`#include <aomap_fragment>
@@ -48,9 +54,9 @@ export async function creerPizza(modeles, recette) {
     modeles.modele('base', recette.pate), modeles.disposition(recette.id), modeles.contact(recette.id),
     ...recette.garnitures.map((n) => modeles.modele('toppings', n)),
   ]);
-  const groupe = new THREE.Group();
+  const groupe = new THREE.Group(); const jour = { value: 1 };
   const [croute] = pate.values();
-  const base = new THREE.Mesh(croute.geometry, matiere(croute.material, 'pate', contact));
+  const base = new THREE.Mesh(croute.geometry, matiere(croute.material, 'pate', contact, jour));
   base.matrixAutoUpdate = false; base.matrix.copy(croute.matrix);
   groupe.add(base);
 
@@ -62,7 +68,7 @@ export async function creerPizza(modeles, recette) {
   for (const [n, liste] of lots) {
     const v = variantes.get(n);
     if (!v) throw new Error(`variante inconnue : ${n}`);
-    if (!matieres.has(v.material)) matieres.set(v.material, matiere(v.material, v.nom));
+    if (!matieres.has(v.material)) matieres.set(v.material, matiere(v.material, v.nom, null, jour));
     const mesh = new THREE.InstancedMesh(v.geometry, matieres.get(v.material), liste.length);
     liste.forEach((it, i) => {
       _m.compose(_p.fromArray(it.p), _q.fromArray(it.q).normalize(), _s.setScalar(it.s)).multiply(v.matrix);
@@ -77,7 +83,7 @@ export async function creerPizza(modeles, recette) {
   const voix = [[15, 7], [19, 8], [24, 9.5]].map(([w, c]) => ({ w, c, x: 0, v: 0 }));
   let pliee = false;
   return {
-    id: recette.id, groupe, matieres,
+    id: recette.id, groupe, matieres, jour,
     /** acc : accélération angulaire (rad/s²). Rend vrai tant que les herbes bougent. */
     herbes(acc, dt) {
       let vif = 0;

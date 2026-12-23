@@ -10,12 +10,12 @@ export function creerFond({ tons, glsl }) {
   const u = {
     uC: { value: Array.from({ length: MAX }, () => new THREE.Vector4(1e5, 0, 6, 0)) }, // x, y, éloignement (en pas), angle
     uTons: { value: Array.from({ length: MAX * T }, () => new THREE.Vector3()) },
-    uRayon: { value: 180 }, uTaille: { value: new THREE.Vector2(1, 1) }, uDpr: { value: 1 }, uCy: { value: 0 },
+    uRayon: { value: 180 }, uTaille: { value: new THREE.Vector2(1, 1) }, uDpr: { value: 1 }, uCy: { value: 0 }, uPlein: { value: 0 },
   };
   const COMMUN = /* glsl */`
     #define MAX ${MAX}
     #define T ${T}
-    uniform vec4 uC[MAX]; uniform vec3 uTons[MAX * T]; uniform float uRayon, uDpr, uCy; uniform vec2 uTaille;
+    uniform vec4 uC[MAX]; uniform vec3 uTons[MAX * T]; uniform float uRayon, uDpr, uCy, uPlein; uniform vec2 uTaille;
     vec3 ton(int i, int k){ return uTons[i * T + k]; }
     float hasard(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     float bruit(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -35,7 +35,7 @@ export function creerFond({ tons, glsl }) {
   const plan = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), materiau); plan.frustumCulled = false; plan.renderOrder = -100; mesh.add(plan);
   return {
     mesh, u, COMMUN,
-    cadrer(g) { u.uRayon.value = g.rayon; u.uTaille.value.set(g.W, g.H); u.uDpr.value = g.dpr; u.uCy.value = g.cy; },
+    cadrer(g) { u.uRayon.value = g.rayon; u.uTaille.value.set(g.W, g.H); u.uDpr.value = g.dpr; u.uCy.value = g.cy; u.uPlein.value = g.z ?? 0; },
     /** vus : [{ id, x, y (px), loin, angle }], la plus proche d'abord */
     poser(vus) {
       for (let i = 0; i < MAX; i++) {

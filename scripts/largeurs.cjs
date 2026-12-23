@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const id = process.argv[2]; const b = await chromium.launch(); let mal = 0;
-  const p = await b.newPage(); await p.goto(`http://localhost:${process.env.PORT || 5190}/?essai&fixe#${id}`); await p.waitForFunction('window.__carte?.etat.pret', null, { timeout: 60000 });
+  const p = await b.newPage(); await p.goto(`http://localhost:${process.env.PORT || 5191}/?essai&fixe#${id}`); await p.waitForFunction('window.__carte?.etat.pret', null, { timeout: 60000 });
   for (const [w, h] of [[320, 568], [360, 640], [390, 673], [390, 844], [430, 932], [768, 1024], [844, 390], [1024, 768], [1440, 900], [1920, 1080]]) {
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(120);
     const r = await p.evaluate(() => {
@@ -14,9 +14,17 @@ const { chromium } = require('playwright');
         for (const n in z) { const [a, t, d, u] = z[n]; if (a < 6 || d > W - 6 || t < mer.top + 2 || u > H - 4) f.push(`${nom} ${n} sort ${z[n].map(Math.round)}`); }
         const L = Object.keys(z); for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const A = z[L[i]], B = z[L[j]]; if (Math.min(A[2], B[2]) - Math.max(A[0], B[0]) > 0 && Math.min(A[3], B[3]) - Math.max(A[1], B[1]) > 0) f.push(`${nom} ${L[i]}/${L[j]} ${Math.round(Math.min(A[3], B[3]) - Math.max(A[1], B[1]))}px`); }
       }
-      return { m: c.g.mesure, f };
+      if (c.g.plein) { // vue entière : le nom sous la pizza, entier, rien d'autre
+        c.zoom.z = c.zoom.cible = 1; c.cadrer(); const g = c.g;
+        for (let k = 0; k < 5; k++) { c.roue.p = c.roue.cible = k; c.peindre(); const [a, t, d, u] = encre('.noms .la span:not(.mot)'); const nom = c.CARTE[k].nom;
+          if (a < 6 || d > W - 6 || u > H - 4) f.push(`${nom} entière sort ${[a, t, d, u].map(Math.round)}`); if (t < g.cy + g.rayon * 1.03) f.push(`${nom} touche la pizza`); if (g.cy - g.rayon * 1.04 < 12 || getComputedStyle(document.querySelector('.enseigne')).visibility !== 'hidden' || g.rayon * 1.03 > W / 2) f.push('pizza trop grande');
+          if (Math.abs((a + d) / 2 - W / 2) > 2) f.push(`${nom} décentré`); if (encre('.garnitures .la span:not(.mot)')[1] < H || encre('.prix .la span:not(.mot)')[1] < H) f.push(`${nom} fiche visible`); }
+        c.zoom.z = c.zoom.cible = 0; c.cadrer();
+      }
+      const visible = Math.round((c.g.horizon - c.g.cy + c.g.rayon) / (2 * c.g.rayon) * 100), voisine = Math.round(W / 2 - 1.1 * c.g.rayon);
+      return { m: c.g.mesure, f, visible, voisine };
     });
-    mal += r.f.length; console.log(id, `${w}x${h}`, `nom ${r.m.corps} ingrédients ${r.m.taille}`, r.f.length ? r.f.slice(0, 5).join(' | ') : 'ok');
+    mal += r.f.length; console.log(id, `${w}x${h}`, `pizza visible à ${r.visible} %, voisines ${r.voisine}px, nom ${r.m.corps} ingrédients ${r.m.taille}`, r.f.length ? r.f.slice(0, 5).join(' | ') : 'ok');
   }
   await b.close();
 })();

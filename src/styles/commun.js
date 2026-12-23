@@ -1,13 +1,39 @@
 // Ce que les cinq styles partagent : la place de la pizza et du verre. Le reste (couleurs, lettres, verre, lumière) leur appartient.
 export const doux = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-/** Téléphone : le milieu de l'écran coupe la pizza en deux, la croûte tient dans la largeur. */
-export function telephone(W, H) {
-  return { W, H, large: false, cx: W / 2, cy: H / 2, horizon: H / 2, rayon: Math.min((W / 2 - 8) / 1.03, H / 2 - 62, 330),
-    marge: W < 350 ? 18 : Math.max(22, (W - 560) / 2), haut: 24, bas: 16, k: Math.min(1.5, Math.max(0.8, (W - 44) / 346)) };
-}
 export const estLarge = (W, H) => W / H > 1.15;
-export const paliers = (max, k = 1) => [17, 16, 15, 14, 13].filter((v) => v <= max).map((v) => (k > 1.1 ? Math.round(v * k) : v));
+
+/** La scène : une pizza au centre, visible aux deux tiers au-dessus du verre, un morceau de la précédente et de la suivante sur les côtés. */
+export function scene(W, H, { carte = null } = {}) {
+  const large = estLarge(W, H); const borne = (v, a, b) => Math.min(b, Math.max(a, v));
+  const rayon = large ? Math.min(H * 0.41, W * 0.3) : Math.min(W * 0.362, H * 0.25, 300);
+  const mer = large ? Math.max(H * 0.5 - rayon / 3, 172) : borne(H * 0.41, 240, 430);
+  const o = { W, H, large, cx: W / 2, rayon, horizon: Math.round(H - mer), marge: large ? Math.round(Math.max(24, W * 0.04)) : W < 350 ? 18 : Math.max(22, (W - 560) / 2), haut: large ? Math.round(H * 0.03) : 22, bas: large ? Math.round(H * 0.03) : 16, k: borne((W - 44) / 346, 0.8, 1.5) };
+  o.cy = o.horizon - rayon / 3; o.largeur = W - 2 * o.marge; o.mer = H - o.horizon;
+  if (carte) { const l = large ? Math.min(820, W * 0.62) : W - 20; const sous = large ? Math.round(H * 0.03) : 10; o.carte = [l, sous]; o.marge = large ? 38 : W < 350 ? 16 : 20; o.bas = 14; o.largeur = l - 2 * o.marge; o.mer -= sous; }
+  return o;
+}
+
+/** La fiche, la même pour tous : le nom, les ingrédients dessous, le prix à droite. Seules les proportions et les lettres changent. */
+export function fiche(o, { nom, prix, nomL = null, liste = false, prixL = 3.1, ...reste }) {
+  const { large, k, mer, bas, largeur: L } = o; const rangs = liste ? 5 : large ? 2 : 3;
+  const base = large ? Math.max(13, Math.min(22, Math.round(mer * (liste ? 0.05 : 0.066)))) : liste && mer < 262 ? 15 : Math.round(17 * (k > 1.1 ? k : 1));
+  const libre = (mer - bas - 28 - rangs * base * 1.32) / 1.25;
+  const tPrix = Math.round(large ? Math.min(mer * 0.3, L * 0.075) * prix[1] : prix[0] * k);
+  o.texte = { largeur: L, nomL: large ? L - tPrix * prixL - 30 : L, nomMax: Math.min(libre, large ? mer * nom[1] : nom[0] * k), prix: tPrix, gouttiere: 16, lignes: liste ? 5 : large ? 2 : 4, ingL: large ? L * 0.56 : undefined,
+    paliers: [22, 20, 19, 18, 17, 16, 15, 14, 13].filter((v) => v <= base), ...reste,
+    placer: ({ corps, hi }) => {
+      const bloc = large ? hi : Math.max(hi, tPrix); const reste = Math.max(0, mer - bas - 10 - corps * 1.2 - bloc); const g1 = Math.min(large ? 18 : 12, reste * 0.14); const g2 = Math.max(10, (reste - g1) * 0.5);
+      return { '--ing-bas': Math.round(10 + g2 + bloc - hi), '--nom-bas': Math.round(10 + g2 + bloc + g1), '--prix-bas': Math.round(large ? 10 + g2 + bloc + g1 + corps * 0.26 - tPrix * 0.16 : 10 + g2 + bloc - tPrix * 0.98) };
+    } };
+  return o;
+}
+
+/** Vue entière (téléphone) : la pizza remplit la largeur, le nom reste dessous, tout le reste s'en va. */
+export function entiere(o, corps) {
+  const { W, H } = o; const sol = 24 + corps * 1.2; const rayon = Math.min((W / 2 - 8) / 1.03, (H - 30 - sol) / 2.5, 360); const jeu = Math.max(0, H - 30 - rayon * 2.49 - sol);
+  const cy = 30 + rayon * 1.04 + jeu * 0.42; return { rayon, cy, nom: cy + rayon * 1.45 + jeu * 0.1 };
+}
 
 // Les gestes des lettres. t : 0 = en place, 1 = parti. d : +1 pour l'arrivante, -1 pour la sortante.
 export const GESTES = {

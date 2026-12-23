@@ -52,6 +52,7 @@ export function creerTexte(racine, style, { reduit }) {
     fixe('--prix', g.prix);
     const lp = Math.ceil(Math.max(...lignes.map((l) => l.prix.el.scrollWidth - 20)));
     fixe('--ing-l', g.ingL ?? Math.floor(g.largeur - lp - g.gouttiere));
+    for (const l of lignes) l.ing.el.style.width = g.ingL ? '' : `${Math.floor(g.largeur - (l.prix.el.scrollWidth - 20) - g.gouttiere)}px`; // chaque liste prend la place que son prix lui laisse
     const zi = zones.ing; let trouve = 0; // les ingrédients : par paliers, jamais sous 13 px
     const tient = () => Math.max(...lignes.map((l) => Math.round(l.ing.el.offsetHeight / (parseFloat(zi.style.fontSize) * 1.32)))) <= g.lignes
       && lignes.every((l) => l.ing.el.scrollWidth <= l.ing.el.clientWidth + 1);
@@ -65,8 +66,9 @@ export function creerTexte(racine, style, { reduit }) {
       const a = z === 'ing' ? zone.left : B[0].left, L = z === 'ing' ? zone.width : B[B.length - 1].right - a;
       S.forEach((s, i) => { s.x = s.fixe ?? borne((B[i].left + B[i].width / 2 - a) / L); });
     }
+    for (const l of lignes) { const S = l.nom.signes; const q = (e) => (e.boite ?? e.el).getBoundingClientRect(); l.nom.centre = innerWidth / 2 - (q(S[0]).left + q(S[S.length - 1]).right) / 2; }
     trajet = zones.nom.getBoundingClientRect().width * 1.12 + 40; diametre = corps * 0.62;
-    return { corps, taille: trouve || 13, hi };
+    return { corps, taille: trouve || 13, hi, nomHaut: zones.nom.getBoundingClientRect().top };
   }
 
   let montrees = [];
@@ -95,10 +97,16 @@ export function creerTexte(racine, style, { reduit }) {
     }
   }
 
+  /** z : 0 = fiche, 1 = vue entière ; le nom descend et se centre, le reste s'en va. */
+  const degager = (z, dNom, dReste) => {
+    zones.nom.style.transform = z ? `translateY(${(z * dNom).toFixed(2)}px)` : ''; for (const l of lignes) l.nom.el.style.transform = z ? `translateX(${(z * l.nom.centre).toFixed(2)}px)` : '';
+    for (const e of [zones.ing, zones.prix, repere]) e.style.transform = z ? `translateY(${(z * dReste).toFixed(2)}px)` : '';
+  };
+
   const points = CARTE.map(() => { const e = document.createElement('i'); repere.append(e); return e; });
   const reperer = (p, lever = 1) => points.forEach((e, i) => {
     let d = Math.abs((((p - i) % N) + N) % N); d = Math.min(d, N - d); const k = Math.max(0, 1 - d);
     e.style.setProperty('--ici', k.toFixed(3)); e.style.opacity = ((0.6 + 0.4 * k) * lever).toFixed(3);
   });
-  return { mesurer, poser, reperer, lignes };
+  return { mesurer, poser, reperer, degager, lignes };
 }
