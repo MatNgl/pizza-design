@@ -1,0 +1,22 @@
+// Aucun texte coupé, aucun chevauchement, à toutes les tailles : node scripts/largeurs.cjs <style>
+const { chromium } = require('playwright');
+(async () => {
+  const id = process.argv[2]; const b = await chromium.launch(); let mal = 0;
+  const p = await b.newPage(); await p.goto(`http://localhost:${process.env.PORT || 5190}/?essai&fixe#${id}`); await p.waitForFunction('window.__carte?.etat.pret', null, { timeout: 60000 });
+  for (const [w, h] of [[320, 568], [360, 640], [390, 673], [390, 844], [430, 932], [768, 1024], [844, 390], [1024, 768], [1440, 900], [1920, 1080]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(120);
+    const r = await p.evaluate(() => {
+      const c = __carte; const f = []; for (let i = 0; i < 90; i++) c.avancer(1 / 60); if (c.etat.leve !== 1) f.push('texte pas en place'); const W = innerWidth, H = innerHeight;
+      const encre = (s) => { const R = [...document.querySelectorAll(s)]; let q = [1e9, 1e9, -1e9, -1e9]; for (const e of R) { const b = e.getBoundingClientRect(); const c = parseFloat(getComputedStyle(e).fontSize); const m = (b.top + b.bottom) / 2; q = [Math.min(q[0], b.left), Math.min(q[1], m - c * 0.42), Math.max(q[2], b.right), Math.max(q[3], m + c * 0.44)]; } return q; };
+      for (let k = 0; k < 5; k++) {
+        c.roue.p = c.roue.cible = k; c.peindre(); const z = { nom: encre('.noms .la span:not(.mot)'), ing: encre('.garnitures .la span:not(.mot)'), prix: encre('.prix .la span:not(.mot)'), repere: (() => { const b = [...document.querySelectorAll('.repere i')].map((e) => e.getBoundingClientRect()); return [b[0].left, Math.min(...b.map((x) => x.top)), b[4].right, Math.max(...b.map((x) => x.bottom))]; })() };
+        const mer = document.querySelector('.verre').getBoundingClientRect(); const nom = c.CARTE[k].nom;
+        for (const n in z) { const [a, t, d, u] = z[n]; if (a < 6 || d > W - 6 || t < mer.top + 2 || u > H - 4) f.push(`${nom} ${n} sort ${z[n].map(Math.round)}`); }
+        const L = Object.keys(z); for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const A = z[L[i]], B = z[L[j]]; if (Math.min(A[2], B[2]) - Math.max(A[0], B[0]) > 0 && Math.min(A[3], B[3]) - Math.max(A[1], B[1]) > 0) f.push(`${nom} ${L[i]}/${L[j]} ${Math.round(Math.min(A[3], B[3]) - Math.max(A[1], B[1]))}px`); }
+      }
+      return { m: c.g.mesure, f };
+    });
+    mal += r.f.length; console.log(id, `${w}x${h}`, `nom ${r.m.corps} ingrédients ${r.m.taille}`, r.f.length ? r.f.slice(0, 5).join(' | ') : 'ok');
+  }
+  await b.close();
+})();

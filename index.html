@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Cinq pizzas, cinq styles</title>
+<meta name="claude:search" content="Une carte de pizzeria fictive en 3D, déclinée en cinq styles graphiques complets. On choisit un style, puis on glisse le doigt pour faire rouler les pizzas d'un écran à l'autre. Prototype de menu interactif pour téléphone et ordinateur.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="La carte où les pizzas roulent, en cinq styles.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="./icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icone-180.png">
+<style>html,body{background:#000}</style>
+</head>
+<body>
+<nav id="sommaire" aria-label="Choisir un style" hidden></nav>
+<div id="site" hidden>
+  <canvas id="ciel" aria-hidden="true"></canvas>
+  <div id="fixes" aria-hidden="true" hidden></div>
+  <main id="mer" aria-roledescription="carrousel" aria-label="La carte">
+    <div class="verre"></div>
+    <div class="eclats" aria-hidden="true"></div>
+    <div class="texte" aria-hidden="true"><div class="noms"></div><div class="garnitures"></div><div class="prix"></div><div class="repere"></div></div>
+    <div class="lecture"><p id="annonce" aria-live="polite"></p><button type="button" id="avant">Pizza précédente</button><button type="button" id="apres">Pizza suivante</button></div>
+  </main>
+  <a class="enseigne" href="#" title="Revenir aux cinq styles"></a>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

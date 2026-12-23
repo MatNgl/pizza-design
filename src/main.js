@@ -1,0 +1,193 @@
+import './style.css';
+import { CARTE, N, modulo } from './carte.js';
+import { STYLES } from './styles/index.js';
+import { doux } from './styles/commun.js';
+import { creerRoue } from './roue.js';
+import { creerTexte, listeEcrite, prixEcrit } from './texte.js';
+import { fondre } from './couleur.js';
+
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const essai = params.has('essai'); // horloge à la main, pour les contrôles automatiques
+const reduit = params.has('calme') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tactile = matchMedia('(pointer: coarse)').matches;
+const rad = Math.PI / 180;
+
+const site = $('#site'), sommaire = $('#sommaire'), canvas = $('#ciel'), mer = $('#mer'), eclats = $('.eclats'), fixes = $('#fixes'), enseigne = $('.enseigne');
+const roue = creerRoue(0);
+let style = null, texte = null, fond = null, extra = null, decor = null; // l'univers ouvert
+let moteur = null, creerFond = null, g = null;
+let maree = 0;       // 0 : le verre est sous l'écran ; 1 : en place (à l'ouverture seulement)
+let entree = false;  // la première pizza est en train d'arriver
+let pret = false, finesse = 1;
+
+/* ---------- mesures ---------- */
+function mesurer() {
+  const W = innerWidth, H = document.documentElement.clientHeight;
+  g = style.composer(W, H); g.pas ??= 2.1 * g.rayon; // écart entre deux centres, en px
+  const s = document.documentElement.style; const px = (k, v) => s.setProperty(k, `${v}px`);
+  px('--horizon', g.horizon); px('--marge', g.marge); px('--haut', g.haut); px('--bas', g.bas);
+  px('--cote', g.carte ? (W - g.carte[0]) / 2 : 0); px('--sous', g.carte ? g.carte[1] : 0);
+  g.mesure = texte.mesurer(g.texte);
+  if (moteur) { g.dpr = Math.min(devicePixelRatio || 1, tactile ? 2.5 : 2) * finesse; moteur.taille(W, H, g.dpr); moteur.cadrer(g); fond.cadrer(g); extra?.cadrer(g); }
+  for (const im of fixes.children) Object.assign(im.style, { left: `${g.cx}px`, top: `${g.cy}px`, width: `${g.rayon * 2.2}px`, height: `${g.rayon * 2.2}px` });
+}
+
+/* ---------- couleur du haut de l'écran ---------- */
+// Brave (iOS) peint la bande de l'heure avec la couleur d'avant le dernier changement : on confirme donc plusieurs fois,
+// en variant le bleu d'un cran, pour que la couleur « d'avant » soit déjà la bonne.
+let teinteHaut = ''; let rappels = [];
+function peindreHaut(c) {
+  if (c === teinteHaut) return; teinteHaut = c;
+  const voisin = `#${(parseInt(c.slice(1), 16) ^ 1).toString(16).padStart(6, '0')}`;
+  const poser = (k) => {
+    document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.remove());
+    const m = document.createElement('meta'); m.name = 'theme-color'; m.content = k; document.head.append(m);
+    document.documentElement.style.backgroundColor = document.body.style.backgroundColor = k;
+  };
+  rappels.forEach(clearTimeout); poser(c);
+  rappels = [[120, voisin], [420, c], [1300, voisin]].map(([ms, k]) => setTimeout(poser, ms, k));
+}
+
+/* ---------- une image ---------- */
+function peindre() {
+  if (!style || !g) return;
+  const { p } = roue; const k0 = Math.floor(p + 1e-6); const f = Math.max(0, p - k0);
+  const A = CARTE[modulo(k0)], B = CARTE[modulo(k0 + 1)];
+  const vus = []; const pasR = g.pas / g.rayon; const portee = Math.max(g.cx, g.W - g.cx) / g.rayon + 1.15;
+  for (let k = Math.ceil(p - portee / pasR); k <= p + portee / pasR; k++) {
+    if (entree && k !== 0) continue;
+    const r = CARTE[modulo(k)]; const x = (k - p) * pasR; // en rayons
+    vus.push({ id: r.id, k, x, dx: x * g.rayon, angle: r.angle * rad - x, loin: Math.abs(k - p) }); // sans patinage : angle = distance / rayon
+  }
+  let liste = vus;
+  if (reduit) { const n = Math.round(p); const r = CARTE[modulo(n)]; liste = [{ id: r.id, k: n, x: 0, dx: 0, angle: r.angle * rad, loin: 0 }]; }
+  const proches = [...liste].sort((a, b) => a.loin - b.loin).slice(0, 3);
+  if (moteur) {
+    const voile = reduit ? doux(Math.abs(1 - 2 * f)) : 1; canvas.style.opacity = voile === 1 ? '' : voile;
+    const places = proches.map((v) => ({ id: v.id, x: g.cx + v.dx, y: g.cy, loin: v.loin, angle: v.angle }));
+    fond.poser(places); extra?.poser(places); moteur.dessiner(liste);
+  } else [...fixes.children].forEach((im, i) => { im.style.opacity = i === modulo(k0) ? 1 - f : i === modulo(k0 + 1) ? f : 0; });
+  decor?.(proches, g);
+  const a = entree ? CARTE[0] : A, b = entree ? CARTE[0] : B;
+  for (const k in style.teintes) site.style.setProperty(k, fondre(style.teintes[k](a.id), style.teintes[k](b.id), f));
+  mer.style.transform = maree >= 1 ? '' : `translateY(${((1 - maree) * (g.H - g.horizon + 20)).toFixed(1)}px)`;
+  texte.poser(entree ? 0 : p, leve); texte.reperer(entree ? 0 : p, doux(leve * 1.4 - 0.4));
+  peindreHaut(style.haut(CARTE[entree ? 0 : modulo(Math.round(p))].id));
+}
+
+/* ---------- horloge : elle s'arrête dès que rien ne bouge ---------- */
+let leve = 0, vMaree = 0, tourne = false, dernier = 0, vp = 0, avantP = 0, lents = 0;
+function avancer(dt) {
+  let vif = roue.avancer(dt);
+  const v = (roue.p - avantP) / dt; avantP = roue.p; const acc = (v - vp) / dt; vp = v;
+  if (moteur && !reduit) for (const z of moteur.pretes.values()) if (z.herbes(Math.max(-90, Math.min(90, acc * g.pas / g.rayon)), dt)) vif = true;
+  if (entree && !roue.tenue && roue.p > -0.12) entree = roue.p < 0 || roue.v !== 0;
+  if (pret && roue.p > -0.2 && (maree < 1 || leve < 1)) {
+    if (reduit) { maree = 1; leve = Math.min(1, leve + dt * 2.5); } else {
+      vMaree += (-60 * (maree - 1) - 11 * vMaree) * dt; maree += vMaree * dt; if (Math.abs(maree - 1) < 0.0008 && Math.abs(vMaree) < 0.01) { maree = 1; vMaree = 0; }
+      if (maree > 0.55) leve = Math.min(1, leve + dt / 1.05);
+    }
+    vif = true;
+  }
+  peindre();
+  return vif;
+}
+function boucle(t) {
+  if (!tourne || !style) { tourne = false; return; }
+  const brut = dernier ? t - dernier : 16.7; dernier = t;
+  // téléphone à la peine : on baisse la finesse d'un cran plutôt que de saccader
+  if (brut < 250) { lents = brut > 24 ? lents + 1 : Math.max(0, lents - 0.5); if (lents > 24 && finesse > 0.6) { finesse *= 0.82; lents = 0; mesurer(); } }
+  if (avancer(Math.min(brut, 50) / 1000)) requestAnimationFrame(boucle); else { tourne = false; dire(); }
+}
+function reveiller() { if (tourne || essai || !g || !pret) return; tourne = true; dernier = 0; requestAnimationFrame(boucle); }
+let dit = '';
+function dire() {
+  const r = CARTE[modulo(roue.cible)]; if (dit === r.id) return; dit = r.id;
+  $('#annonce').textContent = `${r.nom}, ${prixEcrit(r.prix)}. ${listeEcrite(r)}.`;
+}
+
+/* ---------- gestes ---------- */
+const disponible = (k) => !moteur || moteur.pretes.has(CARTE[modulo(k)].id);
+let doigt = null, x0 = 0;
+const BORD = 24; // laissé au geste « retour » de l'iPhone
+site.addEventListener('pointerdown', (e) => {
+  if (!pret || !style || doigt !== null || e.button > 0 || e.target.closest('a') || (e.pointerType === 'touch' && e.clientX < BORD)) return;
+  doigt = e.pointerId; x0 = e.clientX; entree = false; roue.saisir(e.timeStamp); document.body.classList.add('tenue');
+  try { site.setPointerCapture(doigt); } catch { /* pointeur déjà parti */ }
+});
+addEventListener('pointermove', (e) => {
+  if (e.pointerId !== doigt) return;
+  let dp = -(e.clientX - x0) / g.pas; x0 = e.clientX;
+  const vers = dp > 0 ? Math.floor(roue.p + 1e-6) + 1 : Math.ceil(roue.p - 1e-6) - 1;
+  if (!disponible(vers)) dp *= 0.12; // la voisine n'est pas encore là : la roue résiste
+  roue.suivre(dp, e.timeStamp); reveiller();
+});
+const lacher = (e) => {
+  if (e.pointerId !== doigt) return;
+  doigt = null; document.body.classList.remove('tenue'); roue.lacher(e.timeStamp);
+  if (!disponible(roue.cible)) roue.cible = Math.round(roue.p);
+  reveiller();
+};
+addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
+const pas = (n) => { if (!pret || !style || roue.tenue || !disponible(roue.cible + n)) return; entree = false; roue.pas(n); reveiller(); };
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pas(1); else if (e.key === 'ArrowLeft') pas(-1); else if (e.key === 'Escape' && style) location.hash = ''; });
+$('#avant').onclick = () => pas(-1); $('#apres').onclick = () => pas(1);
+// la page ne défile ni ne rebondit ; le bord gauche reste au système
+let bord = false;
+addEventListener('touchstart', (e) => { bord = e.touches[0].clientX < BORD; }, { passive: true });
+document.addEventListener('touchmove', (e) => { if (!bord && e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener('contextmenu', (e) => tactile && e.preventDefault());
+addEventListener('dragstart', (e) => e.preventDefault());
+
+/* ---------- ouvrir un style, revenir au choix ---------- */
+const IMG = `${import.meta.env.BASE_URL}img/`;
+for (const s of STYLES) {
+  const a = document.createElement('a'); a.href = `#${s.id}`; a.dataset.style = s.id; 
+  for (const f of ['bande', 'colonne']) a.style.setProperty(`--${f}`, `url("${new URL(`${IMG}${f}-${s.id}.webp`, document.baseURI)}")`);
+  for (const k in s.teintes) { const c = s.teintes[k](s.vitrine); a.style.setProperty(k, fondre(c, c, 0)); }
+  const n = document.createElement('span'); n.textContent = s.nom; n.className = 'noms-choix'; a.append(n); sommaire.append(a);
+}
+let tour = 0;
+async function router() {
+  const voulu = STYLES.find((s) => s.id === location.hash.slice(1)); const moi = ++tour;
+  if (!voulu) { style = null; pret = false; site.hidden = true; sommaire.hidden = false; document.title = 'Cinq pizzas, cinq styles'; peindreHaut('#000000'); return; }
+  pret = false; style = null; sommaire.hidden = true; site.hidden = false; document.body.classList.toggle('attend', true);
+  site.dataset.style = voulu.id; document.title = voulu.nom; enseigne.textContent = voulu.nom; peindreHaut(voulu.haut(CARTE[0].id));
+  site.style.background = voulu.haut(CARTE[0].id); mer.style.transform = 'translateY(200%)'; canvas.style.visibility = 'hidden';
+  await Promise.all([document.fonts.load(voulu.police).catch(() => {}), document.fonts.ready.catch(() => {}), moteurPret]);
+  if (moteur) await moteur.charger(CARTE[0]).catch(() => {});
+  if (moi !== tour) return;
+  style = voulu; texte = creerTexte($('.texte'), style, { reduit }); eclats.textContent = ''; decor = style.decor?.(eclats) ?? null; dit = '';
+  if (moteur) { fond = creerFond(style); extra = style.monter?.(fond) ?? null; moteur.habiller(fond, style.lumiere); }
+  roue.tenue = false; roue.v = 0; roue.cible = 0; doigt = null; entree = !!moteur && !reduit; roue.p = avantP = entree ? -1 : 0; vp = 0; maree = moteur && !reduit ? 0 : 1; leve = vMaree = 0;
+  mesurer(); peindre(); canvas.style.visibility = ''; pret = true; if (!essai) reveiller();
+}
+async function preparer() {
+  let ok = !params.has('fixe') && !!document.createElement('canvas').getContext('webgl2');
+  if (ok) {
+    try {
+      const [m, f] = await Promise.all([import('./scene/moteur.js'), import('./scene/fond.js')]);
+      creerFond = f.creerFond; moteur = m.creerMoteur(canvas, { ombre: tactile ? 1536 : 2048 });
+      canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+      canvas.addEventListener('webglcontextrestored', () => { moteur.lumiere.cuire(); peindre(); reveiller(); });
+      await moteur.charger(CARTE[0]);
+    } catch (e) { console.warn('3D indisponible', e); moteur = null; ok = false; }
+  }
+  if (!ok) {
+    canvas.hidden = true; fixes.hidden = false; moteur = null;
+    await Promise.all(CARTE.map(async (r) => { const im = new Image(); im.alt = ''; im.src = `${IMG}${r.id}.webp`; fixes.append(im); await im.decode().catch(() => {}); }));
+    window.__toutPret = true; return;
+  }
+  // les voisines d'abord, puis le reste : les cinq restent en mémoire
+  (async () => {
+    for (const i of [1, N - 1, 2, 3]) { try { await moteur.charger(CARTE[i]); } catch { setTimeout(() => moteur?.charger(CARTE[i]).catch(() => {}), 3000); } if (style) { peindre(); reveiller(); } }
+    window.__toutPret = true;
+  })();
+}
+const moteurPret = preparer();
+let attente = 0;
+addEventListener('resize', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(() => { if (!style || !g) return; mesurer(); peindre(); }); });
+addEventListener('hashchange', router);
+window.__carte = { STYLES, roue, avancer, peindre, get g() { return g; }, get moteur() { return moteur; }, get etat() { return { maree, leve, entree, pret, tourne, style: style?.id }; }, CARTE };
+router();

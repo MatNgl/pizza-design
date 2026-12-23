@@ -1,0 +1,7 @@
+[
+ {"id":"margherita","base":"margherita","seed":4,"ing":[{"id":"basilic","model":"basil"}]},
+ {"id":"quattro","base":"bianco","seed":4,"ing":[{"id":"gorgonzola","model":"gorgonzola"},{"id":"chevre","model":"goat_cheese"},{"id":"parmesan","model":"parmesan"}]},
+ {"id":"regina","base":"rosso","seed":12,"ing":[{"id":"jambon","model":"ham"},{"id":"champignon","model":"mushroom"},{"id":"olive","model":"olive"}]},
+ {"id":"parma","base":"margherita","seed":4,"ing":[{"id":"prosciutto","model":"prosciutto"},{"id":"cerise","model":"cherry_tomato"},{"id":"parmesan","model":"parmesan"},{"id":"roquette","model":"arugula"}]},
+ {"id":"diavola","base":"rosso","seed":4,"ing":[{"id":"spianata","model":"salami"},{"id":"olive","model":"olive"},{"id":"piment","model":"chili"},{"id":"basilic","model":"basil"}]}
+]
