@@ -1,4 +1,4 @@
-// Ce que les cinq styles partagent : la place de la pizza et du verre. Le reste (couleurs, lettres, verre, lumière) leur appartient.
+// Ce que les styles partagent : la place de la pizza et du verre. Le reste (couleurs, lettres, verre, lumière) leur appartient.
 export const doux = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 export const estLarge = (W, H) => W / H > 1.15;
@@ -41,5 +41,7 @@ export const GESTES = {
   monte: (t, d) => `translateY(${(d * t * 112).toFixed(2)}%)`,                                                      // rouleau de compteur
   plie: (t, d) => `scaleX(${(1 - t).toFixed(4)}) skewY(${(d * t * 28).toFixed(2)}deg)`,                             // se replie comme une toile
   ombre: (t, d) => `skewX(${(-d * t * 64).toFixed(2)}deg) scaleY(${(1 - t).toFixed(4)})`,                           // se couche et devient son ombre
+  saute: (t, d) => `translateY(${(-t * 128).toFixed(2)}%) rotate(${(d * t * 55).toFixed(2)}deg)`,                  // sauté comme une pâte
+  bascule: (t, d) => `perspective(420px) rotateX(${(d * t * 90).toFixed(2)}deg)`,                                     // une page de juke-box qui tourne
   lamelle: (t, d) => `translateX(${(d * t * 108).toFixed(2)}%)`,                                                    // glisse derrière une cannelure
 };

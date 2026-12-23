@@ -186,14 +186,18 @@ for (const s of STYLES) {
 let tour = 0;
 async function router() {
   const voulu = STYLES.find((s) => s.id === location.hash.slice(1)); const moi = ++tour;
-  if (!voulu) { style = null; pret = false; site.hidden = true; sommaire.hidden = false; document.title = 'Cinq pizzas, cinq styles'; peindreHaut('#000000'); return; }
+  if (!voulu) { style = null; pret = false; site.hidden = true; sommaire.hidden = false; document.title = 'Cinq pizzas, sept styles'; peindreHaut('#000000'); return; }
   pret = false; style = null; sommaire.hidden = true; site.hidden = false; document.body.classList.toggle('attend', true);
   site.dataset.style = voulu.id; document.title = voulu.nom; enseigne.textContent = voulu.nom; peindreHaut(voulu.haut(CARTE[0].id));
   site.style.background = voulu.haut(CARTE[0].id); mer.style.transform = 'translateY(200%)'; canvas.style.visibility = 'hidden';
   await Promise.all([document.fonts.load(voulu.police).catch(() => {}), document.fonts.ready.catch(() => {}), moteurPret]);
   if (moteur) await moteur.charger(CARTE[0]).catch(() => {});
   if (moi !== tour) return;
-  style = voulu; texte = creerTexte($('.texte'), style, { reduit }); eclats.textContent = ''; decor = style.decor?.(eclats) ?? null; dit = '';
+  const lettres = creerTexte($('.texte'), voulu, { reduit }); // toutes les polices du style avant de mesurer, sinon les largeurs sont fausses
+  const polices = ['.noms', '.garnitures', '.prix', '.enseigne'].map((s) => { const c = getComputedStyle($(s)); return document.fonts.load(`${c.fontStyle} ${c.fontWeight} 20px ${c.fontFamily}`, 'Aé€').catch(() => {}); });
+  await Promise.race([Promise.all(polices), new Promise((f) => setTimeout(f, 2500))]);
+  if (moi !== tour) return;
+  style = voulu; texte = lettres; eclats.textContent = ''; decor = style.decor?.(eclats) ?? null; dit = '';
   if (moteur) { fond = creerFond(style); extra = style.monter?.(fond) ?? null; moteur.habiller(fond, style.lumiere); }
   zoom.z = zoom.v = zoom.cible = 0; roue.tenue = false; roue.v = 0; roue.cible = 0; doigt = null; entree = !!moteur && !reduit; roue.p = avantP = entree ? -1 : 0; vp = 0; maree = moteur && !reduit ? 0 : 1; leve = vMaree = 0;
   mesurer(); peindre(); canvas.style.visibility = ''; pret = true; if (!essai) reveiller();

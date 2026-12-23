@@ -1,10 +1,10 @@
 # pizza-design
 
-Une carte de pizzeria fictive où cinq pizzas 3D, faites dans Blender, roulent d'un écran à l'autre. La même carte existe en cinq styles, à comparer.
+Une carte de pizzeria fictive où cinq pizzas 3D, faites dans Blender, roulent d'un écran à l'autre. La même carte existe en sept styles, à comparer.
 
 **Voir le site : https://matngl.github.io/pizza-design/**
 
-## Les cinq styles
+## Les sept styles
 
 | Style | Lien direct | L'idée | Le texte pendant le glissement |
 |---|---|---|---|
@@ -13,6 +13,8 @@ Une carte de pizzeria fictive où cinq pizzas 3D, faites dans Blender, roulent d
 | Lido | [#lido](https://matngl.github.io/pizza-design/#lido) | Un parasol vu du ciel, dont la toile tourne avec la pizza | Les lettres se plient comme de la toile |
 | Lume | [#lume](https://matngl.github.io/pizza-design/#lume) | Une seule lampe dans une pièce noire | Les lettres se couchent dans leur ombre |
 | Nebbia | [#nebbia](https://matngl.github.io/pizza-design/#nebbia) | Fond pâle, verre cannelé, lettres fines | Les lettres glissent derrière les cannelures |
+| Tovaglia | [#tovaglia](https://matngl.github.io/pizza-design/#tovaglia) | La trattoria italienne : nappe à carreaux, store tricolore, assiettes en majolique | Les lettres sautent comme une pâte qu'on lance |
+| Flipper | [#flipper](https://matngl.github.io/pizza-design/#flipper) | Le diner américain des années 80 : banquettes en vinyle, damier, chrome et néon | Les lettres tournent comme les pages d'un juke-box |
 
 ## La carte
 
@@ -48,7 +50,7 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 |---|---|
 | `src/roue.js` | le ressort et le geste : une seule valeur, `p`, pilote l'image, le texte et les couleurs |
 | `src/scene/` | le moteur three.js : pizzas, lumière fixe, fond |
-| `src/styles/` | les cinq univers, un fichier chacun |
+| `src/styles/` | les sept univers, un fichier chacun |
 | `src/style.css` | les lettres et le verre |
 | `src/carte.js` | noms, ingrédients et prix |
 | `blender/` | fabrication et pose des ingrédients (`recettes.json`, `assemble.py`, `champignons.py`) |
@@ -70,7 +72,7 @@ Ils demandent Playwright avec Chromium, et un serveur sur le port 5191 (`npm run
 
 ## État du prototype
 
-Vérifié dans un navigateur de test, dans les cinq styles : les contrôles ci-dessus passent, avec un contraste d'au moins 4,5:1. Les cinq pizzas occupent environ 59 Mo de mémoire graphique (estimation du moteur).
+Vérifié dans un navigateur de test, dans les sept styles : les contrôles ci-dessus passent, avec un contraste d'au moins 4,5:1. Les cinq pizzas occupent environ 59 Mo de mémoire graphique (estimation du moteur).
 
 **Pas encore vérifié sur un vrai iPhone** : la fluidité, et la couleur de la bande de l'heure dans Brave.
 

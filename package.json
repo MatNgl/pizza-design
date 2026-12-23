@@ -9,12 +9,17 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/archivo-narrow": "^5.3.1",
     "@fontsource-variable/bodoni-moda": "^5.3.1",
     "@fontsource-variable/georama": "^5.3.1",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource/alfa-slab-one": "^5.3.1",
+    "@fontsource/lobster": "^5.3.1",
     "@fontsource/shrikhand": "^5.3.1",
+    "@fontsource/yellowtail": "^5.3.1",
     "three": "^0.188.0"
   },
   "devDependencies": {
