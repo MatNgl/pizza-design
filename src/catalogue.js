@@ -8,10 +8,12 @@ import { peindreHaut } from './haut.js';
 import { assiette } from './assiettes.js';
 import { creerSommaire, teindre, PAGE, IMG } from './sommaire.js';
 import { creerPanier } from './panier.js';
+import { tirer } from './versions.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const essai = params.has('essai'), reduit = params.has('calme') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+tirer(params);
 const sommaire = $('#sommaire'), catalogue = $('#catalogue'), etal = $('.etal'), detail = $('#detail'), scene = $('.scene'), grand = $('.scene .plat'), canvas = $('.scene canvas');
 const image = (src, classe) => { const im = new Image(); im.alt = ''; im.className = classe; im.decoding = 'async'; im.draggable = false; im.src = src; return im; };
 const garnir = (plat, style, id) => { plat.replaceChildren(image(assiette(style, id), 'assiette'), image(`${IMG}ronde-${id}.webp`, 'pizza')); return plat; };
@@ -95,8 +97,11 @@ async function ouvrir(id, depuis) {
   try { await Promise.all([moteur.charger(r), plateau.vetir(assiette(style, id)), pose.catch(() => {})]); } catch (e) { console.warn('3D indisponible', e); return; }
   if (moi !== tour) return;
   moteur.habiller(null, style.lumiere); mesurer();
-  Object.assign(vue, { angle: r.angle * Math.PI / 180, pente: 0, zoom: 1, va: reduit ? 0 : -1.1, vp: 0, vz: 0, versPente: PENTE, versZoom: 1 }); if (reduit) vue.pente = PENTE;
-  vive = true; dessiner(); detail.classList.add('vive'); reveiller(); // elle se penche et tourne un peu : on comprend qu'on peut la prendre
+  const autre = r.version !== r.pose && !reduit; detail.classList.toggle('autre', autre); // l'image montre la référence : si la 3D en montre une autre, l'une se fond dans l'autre avant de bouger
+  Object.assign(vue, { angle: r.angle * Math.PI / 180, pente: 0, zoom: 1, va: reduit || autre ? 0 : -1.1, vp: 0, vz: 0, versPente: autre ? 0 : PENTE, versZoom: 1 }); if (reduit) vue.pente = PENTE;
+  vive = true; dessiner(); detail.classList.add('vive');
+  if (autre) { await new Promise((f) => setTimeout(f, 380)); if (moi !== tour || doigts.size || vue.versPente) return; vue.va = -1.1; vue.versPente = PENTE; }
+  reveiller(); // elle se penche et tourne un peu : on comprend qu'on peut la prendre
 }
 function fermer() {
   tour++; vive = false; const id = ouverte; ouverte = null; detail.hidden = true; catalogue.inert = false; dedans = false; caisse.classList.remove('grand');

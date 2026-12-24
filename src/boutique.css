@@ -81,6 +81,7 @@
 .scene:active { cursor: grabbing; }
 .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 #detail.vive .scene canvas { opacity: 1; transition: opacity .16s; } #detail.vive .scene .plat { visibility: hidden; transition: visibility 0s .16s; }
+#detail.autre.vive .scene canvas { transition: opacity .36s ease-in-out; } #detail.autre.vive .scene .plat { transition-delay: .38s; }
 @media (prefers-reduced-motion: reduce) { #detail.vive .scene :is(canvas, .plat) { transition: none; } }
 #detail .fiche { flex: none; max-height: 58vh; gap: 6px 14px; padding: 18px 22px calc(16px + env(safe-area-inset-bottom)); }
 #detail[data-style=flipper] .fiche { padding-top: 32px; } #detail[data-style=tovaglia] .fiche { padding-top: 24px; }

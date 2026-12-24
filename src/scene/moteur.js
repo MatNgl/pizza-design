@@ -28,7 +28,9 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048 } = {}) 
   const charger = (recette) => {
     if (!pizzas.has(recette.id)) {
       pizzas.set(recette.id, (async () => {
-        const p = await creerPizza(modeles, recette);
+        const p = await creerPizza(modeles, recette).catch((e) => { // une alternative illisible ne doit pas priver de pizza : on revient à la référence
+          if (!recette.version || recette.version === recette.pose) throw e; recette.version = recette.pose; return creerPizza(modeles, recette);
+        });
         // Envoi des textures et compilation tout de suite : rien ne doit rester à faire pendant un glissement.
         p.groupe.visible = false; scene.add(p.groupe);
         p.groupe.traverse((o) => { if (o.isMesh) for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap, o.material.aoMap]) if (t) renderer.initTexture(t); });

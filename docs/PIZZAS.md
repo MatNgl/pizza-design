@@ -28,6 +28,10 @@ npm run dev &   # puis
 node scripts/poses.cjs planche.png tonno /tmp/t3 /tmp/t5 /tmp/t8
 ```
 
+## Une référence et ses alternatives
+
+Le site reconnaît seul les alternatives prises dans la banque : pour la pose `regina`, ce sont `regina_2`, `regina_3`… La 3D en tire une par visite. Les images et la commande montrent toujours la référence. Pour en voir une précise : `?version=1` (la référence), `?version=3`.
+
 ## Ajouter une pizza
 
 1. **Dans la banque** : la recette dans `src/data/pizzas.js` et `blender/recettes.json`, puis la pose, le catalogue et la version.

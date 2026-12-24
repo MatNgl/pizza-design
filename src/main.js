@@ -8,6 +8,7 @@ import { fondre } from './couleur.js';
 import { peindreHaut } from './haut.js';
 import { creerSommaire, PAGE } from './sommaire.js';
 import { creerPanier, RANGEE } from './panier.js';
+import { tirer } from './versions.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -15,6 +16,7 @@ const essai = params.has('essai'); // horloge à la main, pour les contrôles au
 const reduit = params.has('calme') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tactile = matchMedia('(pointer: coarse)').matches;
 const rad = Math.PI / 180;
+tirer(params);
 
 const site = $('#site'), sommaire = $('#sommaire'), canvas = $('#ciel'), mer = $('#mer'), eclats = $('.eclats'), fixes = $('#fixes'), enseigne = $('.enseigne');
 const roue = creerRoue(0);

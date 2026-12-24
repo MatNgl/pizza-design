@@ -50,9 +50,11 @@ function matiere(source, nom, contact, jour) {
 const _m = new THREE.Matrix4(); const _p = new THREE.Vector3(); const _q = new THREE.Quaternion(); const _s = new THREE.Vector3(); const _r = new THREE.Quaternion();
 const _axe = new THREE.Vector3();
 
+/** recette.version : la disposition tirée pour cette visite ; à défaut, la référence. */
 export async function creerPizza(modeles, recette) {
+  const version = recette.version ?? recette.pose;
   const [pate, pose, contact, ...garnitures] = await Promise.all([
-    modeles.modele('base', recette.pate), modeles.disposition(recette.pose), modeles.contact(recette.pose),
+    modeles.modele('base', recette.pate), modeles.disposition(version), modeles.contact(version),
     ...recette.garnitures.map((n) => modeles.modele('toppings', n)),
   ]);
   const groupe = new THREE.Group(); const jour = { value: 1 };
