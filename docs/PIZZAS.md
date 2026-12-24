@@ -17,25 +17,25 @@ cd ../pizza-design && bash scripts/images.sh diavola   # refait les images des p
 
 ## Modifier une pizza
 
-Dans la banque : le modèle dans `blender/`, ou la disposition dans `blender/recettes.json`. Son README donne la marche à suivre. Les poses de ce site s'appellent `regina_design`, `tonno_design`… ; seule la Diavola est partagée avec `pizza-carte`.
+Dans la banque : le modèle dans `blender/`, ou la disposition dans `blender/recettes.json`. Son README donne la marche à suivre. Les pizzas sont communes à tous les sites : la référence s'appelle `regina`, ses alternatives `regina_2` à `regina_6`.
 
 Pour comparer plusieurs dispositions avant de choisir :
 
 ```sh
 P=/home/user/bl/venv/bin/python   # l'atelier de la banque
-for s in 3 5 8; do $P ../blender-aliments/blender/assemble.py tonno_design --seed $s --no-contact --out /tmp/t$s; done
+for s in 3 5 8; do $P ../blender-aliments/blender/assemble.py tonno --seed $s --no-contact --out /tmp/t$s; done
 npm run dev &   # puis
 node scripts/poses.cjs planche.png tonno /tmp/t3 /tmp/t5 /tmp/t8
 ```
 
 ## Une référence et ses alternatives
 
-Le site reconnaît seul les alternatives prises dans la banque : pour la pose `regina`, ce sont `regina_2`, `regina_3`… La 3D en tire une par visite. Les images et la commande montrent toujours la référence. Pour en voir une précise : `?version=1` (la référence), `?version=3`.
+Le site reconnaît seul les alternatives prises dans la banque : pour la pose `regina`, ce sont `regina_2`, `regina_3`… La 3D en tire une par visite. Les images et la commande montrent toujours la référence. Pour en voir une précise : `?version=1` (la référence), jusqu'à `?version=6`.
 
 ## Ajouter une pizza
 
 1. **Dans la banque** : la recette dans `src/data/pizzas.js` et `blender/recettes.json`, puis la pose, le catalogue et la version.
-2. **La prendre** : `node outils/prendre.mjs ../pizza-design ma_pizza_design`.
+2. **La prendre** : `node outils/prendre.mjs ../pizza-design ma_pizza`.
 3. **La carte**, dans `src/carte.js` : nom, prix, `pate`, `pose` et `garnitures` (les noms de la banque), ingrédients lus, détails.
 4. **Les couleurs** : une ligne par style, dans les sept fichiers de `src/styles/`.
 5. `bash scripts/images.sh ma_pizza`, puis les contrôles du README.

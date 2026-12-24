@@ -103,6 +103,7 @@ Ils demandent Playwright avec Chromium, et un serveur sur le port 5191 (`npm run
 | `node scripts/largeurs.cjs lido` | aucun texte coupé ni superposé, de 320 à 1920 px (`lido commande` avec le mode allumé) |
 | `node scripts/catalogue.cjs <dossier> lido` | même format partout, ouvrir, tourner, pencher, zoomer, revenir, toutes les largeurs |
 | `node scripts/commande.cjs <dossier> lido` | allumer, ajouter depuis les deux pages, totaux, les trois modes, champs oubliés, heure à + 30 min, rechargement, éteindre, toutes les largeurs |
+| `node scripts/pizzas.cjs tel 1` | chaque pizza en 3D se charge sans erreur ni fichier manquant (`tel` ou `ordi`, version 1 à 6) |
 | `node scripts/versions.cjs` | une version par visite, la même partout ; images et commande sur la référence |
 | `node scripts/contraste.cjs lido 390x673` | contraste des lettres mesuré sur l'image rendue |
 
