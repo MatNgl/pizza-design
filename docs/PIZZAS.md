@@ -13,7 +13,13 @@ node outils/prendre.mjs ../pizza-design             # copie, et convertit les mo
 cd ../pizza-design && bash scripts/images.sh diavola   # refait les images des pizzas concernées
 ```
 
-`aliments.json` note ce que le site a pris, dans quelle version, et l'empreinte de chaque fichier. L'empreinte entre dans l'adresse (`?v=`) : un visiteur reçoit tout de suite la nouvelle version.
+`aliments.json` note ce que le site a pris, dans quelle version, la recette de chaque pizza (clé `recettes`, écrite par la commande) et l'empreinte de chaque fichier. L'empreinte entre dans l'adresse (`?v=`) : un visiteur reçoit tout de suite la nouvelle version.
+
+## La recette vient de la banque
+
+`src/carte.js` ne recopie rien : le nom, la pâte et les garnitures sont lus dans `recettes`. Le site n'ajoute que le prix, les détails et `ecrits`, la façon de lire chaque ingrédient, rangée par identifiant (`capre: 'câpres'`).
+
+La construction s'arrête si un fichier attendu manque dans `public/`, si une garniture de la recette n'est pas écrite dans `ecrits`, ou si `ecrits` parle d'un ingrédient qui n'y est plus. Le message dit quoi corriger.
 
 ## Modifier une pizza
 
@@ -36,7 +42,7 @@ Le site reconnaît seul les alternatives prises dans la banque : pour la pose `r
 
 1. **Dans la banque** : la recette dans `src/data/pizzas.js` et `blender/recettes.json`, puis la pose, le catalogue et la version.
 2. **La prendre** : `node outils/prendre.mjs ../pizza-design ma_pizza`.
-3. **La carte**, dans `src/carte.js` : nom, prix, `pate`, `pose` et `garnitures` (les noms de la banque), ingrédients lus, détails.
+3. **La carte**, dans `src/carte.js` : une ligne avec l'identifiant de la pizza, le prix, `ecrits` et les détails.
 4. **Les couleurs** : une ligne par style, dans les sept fichiers de `src/styles/`.
 5. `bash scripts/images.sh ma_pizza`, puis les contrôles du README.
 

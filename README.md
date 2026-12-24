@@ -79,14 +79,14 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 | `src/scene/` | le moteur three.js : pizzas, lumière fixe, fond |
 | `src/styles/` | les sept univers, un fichier chacun |
 | `src/style.css` | les lettres et le verre |
-| `src/carte.js` | noms, ingrédients, prix et détails |
+| `src/carte.js` | l'ordre, les prix, les détails et la façon d'écrire les ingrédients ; la recette vient d'`aliments.json` |
 | `src/sommaire.js` | l'accueil commun aux deux pages |
 | `src/catalogue.js`, `src/assiettes.js` | le catalogue, sa vue 3D et les assiettes de chaque style |
 | `src/versions.js` | la disposition de chaque pizza, tirée au hasard et gardée pendant la visite |
 | `src/panier.js` | le mode commande : interrupteur, panier, trois modes, suivi |
 | `src/boutique.css` | ce que le catalogue et le mode commande ajoutent aux styles |
 | `public/models`, `public/contact` | copiés de la banque de modèles, ne pas modifier ici |
-| `aliments.json` | ce que le site a pris dans la banque, et la version |
+| `aliments.json` | ce que le site a pris dans la banque : version, recettes, empreintes. Écrit par `prendre.mjs` |
 | `scripts/` | `images.sh` refait les images des pizzas ; contrôles et captures |
 
 **Refaire ou ajouter une pizza** : les modèles 3D viennent de la banque [blender-aliments](https://github.com/MatNgl/blender-aliments), partagée avec [pizza-carte](https://github.com/MatNgl/pizza-carte). La marche à suivre est dans [docs/PIZZAS.md](docs/PIZZAS.md).
