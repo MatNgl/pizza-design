@@ -148,15 +148,15 @@ button, input { font: inherit; color: inherit; }
 .volante { position: absolute; z-index: 3; pointer-events: none; }
 #comptoir { position: absolute; inset: 0; z-index: 6; cursor: default; }
 .voile { position: absolute; inset: 0; background: rgb(0 0 0 / .5); }
-#comptoir section { position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - 44px - env(safe-area-inset-top)); padding: 0 22px calc(20px + env(safe-area-inset-bottom)); background: rgb(var(--page)); color: rgb(var(--texte)); box-shadow: 0 -10px 40px rgb(0 0 0 / .4); }
+#comptoir section { position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - 44px - env(safe-area-inset-top)); --cote: 22px; padding: 0 var(--cote) calc(20px + env(safe-area-inset-bottom)); background: rgb(var(--page)); color: rgb(var(--texte)); box-shadow: 0 -10px 40px rgb(0 0 0 / .4); }
 [data-style=controra] #comptoir section { border-top: 1.5px solid rgb(255 255 255 / .6); }
 [data-style=ruzzola] #comptoir section { border-top: 4px solid rgb(var(--trait)); }
 [data-style=lido] #comptoir section { border-radius: 28px 28px 0 0; }
 [data-style=lume] #comptoir section { background: radial-gradient(120% 340px at 28% 0, rgb(var(--halo) / .8), transparent), rgb(var(--noir)); }
-[data-style=tovaglia] #comptoir section { background: linear-gradient(90deg, #009246 33.34%, #fff 33.34% 66.66%, #ce2b37 66.66%) top / 100% 7px no-repeat, rgb(var(--page)); padding-top: 7px; }
-[data-style=flipper] #comptoir section { background: repeating-conic-gradient(#120d0e 0 25%, #fbf1de 0 50%) 0 0 / 16px 16px repeat-x, rgb(var(--nuit)); padding-top: 16px; }
-#comptoir header { position: sticky; top: 0; z-index: 1; background: rgb(var(--page)); display: flex; align-items: center; justify-content: space-between; padding: 16px 0 8px; }
-[data-style=tovaglia] #comptoir header { top: 7px; } [data-style=flipper] #comptoir header { top: 16px; } [data-style=lume] #comptoir header { background: none; position: static; }
+#comptoir header { position: sticky; top: 0; z-index: 1; background: rgb(var(--page)); display: flex; align-items: center; justify-content: space-between; margin: 0 calc(var(--cote) * -1); padding: 16px var(--cote) 8px; }
+[data-style=tovaglia] #comptoir header { background: linear-gradient(90deg, #009246 33.34%, #fff 33.34% 66.66%, #ce2b37 66.66%) top / 100% 7px no-repeat, rgb(var(--page)); padding-top: 21px; }
+[data-style=flipper] #comptoir header { background: repeating-conic-gradient(#120d0e 0 25%, #fbf1de 0 50%) 0 0 / 16px 16px repeat-x, rgb(var(--nuit)); padding-top: 30px; }
+[data-style=lume] #comptoir header { background: none; position: static; }
 #comptoir h2 { font-size: calc(36px * var(--t)); outline: 0; }
 .fermer { width: 46px; height: 46px; margin-right: -11px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
 .lignes { list-style: none; padding: 0; }
@@ -181,6 +181,6 @@ button, input { font: inherit; color: inherit; }
 .total + .bouton { margin-top: 14px; }
 @media (min-aspect-ratio: 23/20) {
   .rangee { bottom: calc(var(--bas) - 52px); } .sac { right: 24px; top: 20px; height: 52px; font-size: 19px; padding: 0 18px 0 14px; }
-  #comptoir section, [data-style=lido] #comptoir section { left: auto; top: 0; width: min(480px, 60vw); max-height: none; padding-left: 34px; padding-right: 34px; border-radius: 0; }
+  #comptoir section, [data-style=lido] #comptoir section { left: auto; top: 0; width: min(480px, 60vw); max-height: none; --cote: 34px; border-radius: 0; }
   .quand .heure { font-size: calc(88px * var(--t)); }
 }
