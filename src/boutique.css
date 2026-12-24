@@ -54,7 +54,7 @@
 #catalogue[data-style=lido] { background: #ff7a3c; }
 [data-style=lido] .fiche { background: rgb(255 252 246 / .94); border-radius: 22px; box-shadow: 0 10px 24px rgb(var(--encre) / .24), inset 0 0 0 1.5px #fff; }
 [data-style=lido] .article .fiche { width: calc(100% - 16px); margin: 22px 8px 12px; padding: 14px 13px 16px; }
-[data-style=lume] .article, #detail[data-style=lume] { background: rgb(var(--noir)); }
+#catalogue[data-style=lume], [data-style=lume] .article, #detail[data-style=lume] { background: #080605; } /* un seul noir, sans raccord d'une pizza à l'autre */
 [data-style=lume] .article + .article .fiche::after { content: none; }
 [data-style=lume] .fiche::before { content: ''; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; background: linear-gradient(90deg, rgb(255 236 206 / .8), rgb(255 226 186 / .08)); }
 [data-style=lume] .article .fiche { margin-top: 44px; }
@@ -122,7 +122,7 @@
 /* ---------- l'accueil du catalogue ---------- */
 [data-page=catalogue] #sommaire .choix a { height: 200px; }
 [data-page=catalogue] #sommaire .choix a:not([data-style=tovaglia], [data-style=flipper]) { background: rgb(var(--ciel)); }
-[data-page=catalogue] #sommaire .choix a[data-style=lume] { background: rgb(var(--noir)); }
+[data-page=catalogue] #sommaire .choix a[data-style=lume] { background: #080605; }
 #sommaire .choix .plat { position: absolute; --d: 134px; right: 34px; top: 50%; translate: 0 -50%; }
 @media (min-aspect-ratio: 23/20) { [data-page=catalogue] #sommaire .choix a { height: max(400px, 62vh); } #sommaire .choix .plat { --d: min(17vw, 34vh); right: auto; left: 50%; top: 42%; translate: -50% -50%; } }
 
