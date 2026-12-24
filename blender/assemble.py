@@ -16,7 +16,7 @@ R = {
  'margherita': {'mozzarella': (6, .60, .6, .95, .012, .0), 'basil': (10, .66, .55, 1.12, 0, .22)},
  'regina': {'ham': (7, .52, .82, 1.0, .010, .03), 'mushroom': (20, .58, .66, .98, .005, .06), 'olive': (11, .74, .9, 1.1, .006, .2)},
  'quattro': {'goat_cheese': (4, .56, .74, .92, .012, .02), 'gorgonzola': (11, .68, .85, 1.25, .008, .04), 'parmesan': (16, .68, .62, .95, .004, .02)},
- 'diavola': {'salami': (13, .68, .92, 1.08, .008, .05), 'olive': (9, .70, .85, 1.0, .010, .3), 'chili': (11, .68, .8, 1.05, .003, .12), 'basil': (6, .62, .75, 1.05, 0, .22)},
+ 'diavola': {'salami': (15, .68, .94, 1.06, .008, .05), 'olive': (9, .70, .85, 1.0, .010, .3), 'chili': (11, .68, .8, 1.05, .003, .12), 'basil': (6, .62, .75, 1.05, 0, .22)},
  'parma': {'cherry_tomato': (9, .68, .85, 1.05, .012, .10), 'prosciutto': (6, .50, .82, 1.0, .010, .04), 'arugula': (20, .62, .55, .92, .002, .10), 'parmesan': (9, .64, .40, .64, .002, .04)},
 }
 N = 440; H = 1.1; cell = 2 * H / N
@@ -122,6 +122,7 @@ def build(p):
             o = vs[vi].copy(); bpy.context.scene.collection.objects.link(o)
             M = Matrix.Translation((x, y, z)) @ q.to_matrix().to_4x4() @ Matrix.Scale(s, 4); o.matrix_world = C @ M @ C.inverted(); objs.append(o)
         for v in vs: bpy.data.objects.remove(v)
+    for k in [k for k, i in enumerate(items) if i['n'] in p.get('sans', ())][::-1]: bpy.data.objects.remove(objs.pop(k)); items.pop(k)  # retirée après coup : les autres ne bougent pas
     print('OK pose', p['id'], 'écartés', skipped, 'jour sous le contour max %.3f moyen %.3f' % (max(hovers), sum(hovers) / len(hovers)), 'visible min %.2f %s' % min(vis))
     fine = ('basil', 'arugula', 'prosciutto') + (('mushroom',) if p['id'] == 'regina' else ())
     if any(v < .985 for v, m in vis if m in fine): raise SystemExit('pièce fine transpercée : %s' % ([v for v in vis if v[1] in fine],))

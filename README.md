@@ -79,7 +79,7 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 | `src/catalogue.js`, `src/assiettes.js` | le catalogue, sa vue 3D et les assiettes de chaque style |
 | `src/panier.js` | la commande |
 | `src/boutique.css` | ce que le catalogue et la commande ajoutent aux styles |
-| `blender/` | fabrication et pose des ingrédients (`recettes.json`, `assemble.py`, `champignons.py`) |
+| `blender/` | fabrication et pose des ingrédients (`recettes.json`, `assemble.py`, `champignons.py`, `spianata.py`) |
 | `scripts/` | contrôles et captures |
 
 Les scripts Blender attendent l'atelier installé dans `/home/user/bl` par `scripts/atelier/installer.sh` du dépôt [pizza-carte](https://github.com/MatNgl/pizza-carte), d'où viennent les pâtes et les ingrédients d'origine.
