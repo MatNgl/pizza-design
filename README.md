@@ -80,6 +80,7 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 | `src/styles/` | les sept univers, un fichier chacun |
 | `src/style.css` | les lettres et le verre |
 | `src/carte.js` | l'ordre, les prix, les détails et la façon d'écrire les ingrédients ; la recette vient d'`aliments.json` |
+| `public/img/partage-*.jpg` | l'aperçu quand on partage un lien, refait par `node scripts/partage.cjs` (serveur de développement ouvert) |
 | `src/sommaire.js` | l'accueil commun aux deux pages |
 | `src/catalogue.js`, `src/assiettes.js` | le catalogue, sa vue 3D et les assiettes de chaque style |
 | `src/versions.js` | la disposition de chaque pizza, tirée au hasard et gardée pendant la visite |

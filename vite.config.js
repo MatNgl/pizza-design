@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SITE } from './src/carte.js';
@@ -22,5 +23,8 @@ const banque = {
   },
 };
 
+// L'image d'aperçu d'un lien partagé : son adresse change avec elle, car les messageries gardent longtemps l'ancienne. La construction échoue si elle manque.
+const partage = { name: 'partage', transformIndexHtml: (html) => html.replace(/(img\/partage-\w+\.jpg)/g, (f) => `${f}?v=${createHash('sha1').update(readFileSync(pub(f))).digest('hex').slice(0, 8)}`) };
+
 // Chemins relatifs : le site vit sous https://<compte>.github.io/pizza-design/. Deux pages, la roue et le catalogue ; commande.html renvoie vers la roue.
-export default defineConfig({ base: './', plugins: [banque], build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: ['index.html', 'catalogue.html', 'commande.html'] } } });
+export default defineConfig({ base: './', plugins: [banque, partage], build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: ['index.html', 'catalogue.html', 'commande.html'] } } });
