@@ -1,8 +1,8 @@
-// Aucun texte coupé, aucun chevauchement, à toutes les tailles : node scripts/largeurs.cjs <style>
+// Aucun texte coupé, aucun chevauchement, à toutes les tailles : node scripts/largeurs.cjs <style> [commande.html]
 const { chromium } = require('playwright');
 (async () => {
   const id = process.argv[2]; const b = await chromium.launch(); let mal = 0;
-  const p = await b.newPage(); await p.goto(`http://localhost:${process.env.PORT || 5191}/?essai&fixe#${id}`); await p.waitForFunction('window.__carte?.etat.pret', null, { timeout: 60000 });
+  const p = await b.newPage(); await p.goto(`http://localhost:${process.env.PORT || 5191}/${process.argv[3] ?? ''}?essai&fixe#${id}`); await p.waitForFunction('window.__carte?.etat.pret', null, { timeout: 60000 });
   for (const [w, h] of [[320, 568], [360, 640], [390, 673], [390, 844], [430, 932], [768, 1024], [844, 390], [1024, 768], [1440, 900], [1920, 1080]]) {
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(120);
     const r = await p.evaluate(() => {

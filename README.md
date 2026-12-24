@@ -1,8 +1,12 @@
 # pizza-design
 
-Une carte de pizzeria fictive où cinq pizzas 3D, faites dans Blender, roulent d'un écran à l'autre. La même carte existe en sept styles, à comparer.
+La carte d'une pizzeria fictive, avec cinq pizzas 3D faites dans Blender. Trois présentations, chacune en sept styles, à comparer.
 
-**Voir le site : https://matngl.github.io/pizza-design/**
+| Page | Lien | Ce qu'on y fait |
+|---|---|---|
+| La roue | https://matngl.github.io/pizza-design/ | On glisse le doigt : les pizzas roulent d'un écran à l'autre |
+| Le catalogue | https://matngl.github.io/pizza-design/catalogue.html | On fait défiler les cinq pizzas vues de haut ; en toucher une l'ouvre en 3D, avec ses détails |
+| La commande | https://matngl.github.io/pizza-design/commande.html | La roue, avec panier, retrait ou livraison, et l'heure prévue |
 
 ## Les sept styles
 
@@ -16,6 +20,8 @@ Une carte de pizzeria fictive où cinq pizzas 3D, faites dans Blender, roulent d
 | Tovaglia | [#tovaglia](https://matngl.github.io/pizza-design/#tovaglia) | La trattoria italienne : nappe à carreaux, store tricolore, assiettes en majolique | Les lettres sautent comme une pâte qu'on lance |
 | Flipper | [#flipper](https://matngl.github.io/pizza-design/#flipper) | Le diner américain des années 80 : banquettes en vinyle, damier, chrome et néon | Les lettres tournent comme les pages d'un juke-box |
 
+Ajouter le nom du style à l'adresse ouvre aussi le catalogue et la commande, par exemple [catalogue.html#lido](https://matngl.github.io/pizza-design/catalogue.html#lido) ou [commande.html#flipper](https://matngl.github.io/pizza-design/commande.html#flipper).
+
 ## La carte
 
 | Pizza | Ingrédients | Prix |
@@ -28,9 +34,25 @@ Une carte de pizzeria fictive où cinq pizzas 3D, faites dans Blender, roulent d
 
 ## Utilisation
 
+**La roue**
+
 - **Changer de pizza** : glisser au doigt ou à la souris, toucher ou cliquer une voisine, ou utiliser les flèches du clavier. La carte tourne en boucle.
 - **Voir la pizza en entier** (sur téléphone) : toucher celle du centre. Un second toucher revient à la fiche.
 - **Revenir au choix des styles** : toucher le nom du restaurant en haut de l'écran.
+
+**Le catalogue**
+
+- Les pizzas sont des images fixes, toutes au même format. Toucher l'une d'elles l'ouvre en grand.
+- En grand : glisser sur le côté pour la faire tourner, vers le haut ou le bas pour la pencher, deux doigts (ou la molette) pour zoomer. La flèche ou le geste « retour » ramène au catalogue.
+
+**La commande**
+
+- « Ajouter » met la pizza affichée au panier. Le sac, en haut à droite, ouvre le récapitulatif : quantités, retrait ou livraison, nom, adresse, total.
+- L'heure annoncée est toujours celle de la validation plus 30 minutes.
+- C'est un prototype : rien n'est envoyé ni payé. Le panier reste dans le navigateur de l'appareil.
+
+**Partout**
+
 - Si le système demande moins d'animations, un fondu remplace le roulement. Sans 3D, des images fixes s'affichent.
 
 ## Développement
@@ -52,7 +74,11 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 | `src/scene/` | le moteur three.js : pizzas, lumière fixe, fond |
 | `src/styles/` | les sept univers, un fichier chacun |
 | `src/style.css` | les lettres et le verre |
-| `src/carte.js` | noms, ingrédients et prix |
+| `src/carte.js` | noms, ingrédients, prix et détails |
+| `src/sommaire.js` | l'accueil commun aux trois pages |
+| `src/catalogue.js`, `src/assiettes.js` | le catalogue, sa vue 3D et les assiettes de chaque style |
+| `src/panier.js` | la commande |
+| `src/boutique.css` | ce que le catalogue et la commande ajoutent aux styles |
 | `blender/` | fabrication et pose des ingrédients (`recettes.json`, `assemble.py`, `champignons.py`) |
 | `scripts/` | contrôles et captures |
 
@@ -67,7 +93,9 @@ Ils demandent Playwright avec Chromium, et un serveur sur le port 5191 (`npm run
 | `node scripts/epreuve.cjs lido gauche` | dix glissements (`gauche`, `droite` ou `interrompu`) : pas de patinage, texte accordé à la pizza |
 | `node scripts/parcours.cjs <dossier> lido` | toucher les voisines, agrandir, ranger, console sans erreur |
 | `node scripts/souris.cjs lido` | clic et glissement à la souris sur grand écran |
-| `node scripts/largeurs.cjs lido` | aucun texte coupé ni superposé, de 320 à 1920 px |
+| `node scripts/largeurs.cjs lido` | aucun texte coupé ni superposé, de 320 à 1920 px (`lido commande.html` pour la commande) |
+| `node scripts/catalogue.cjs <dossier> lido` | même format partout, ouvrir, tourner, pencher, zoomer, revenir, toutes les largeurs |
+| `node scripts/commande.cjs <dossier> lido` | ajouter, totaux, champs oubliés, valider, heure à + 30 min, rechargement, toutes les largeurs |
 | `node scripts/contraste.cjs lido 390x673` | contraste des lettres mesuré sur l'image rendue |
 
 ## État du prototype

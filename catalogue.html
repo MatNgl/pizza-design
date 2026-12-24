@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr" data-page="catalogue">
+<head>
+<meta charset="utf-8">
+<title>Le catalogue, sept styles</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Le catalogue des cinq pizzas, vues de haut, à ouvrir et à faire tourner en 3D.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="./icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icone-180.png">
+<style>html,body{background:#000}</style>
+</head>
+<body>
+<nav id="sommaire" aria-label="Choisir un style" hidden></nav>
+<div id="catalogue" class="defile" hidden>
+  <a class="enseigne" href="#" title="Revenir au choix des styles"></a>
+  <main class="etal"></main>
+</div>
+<div id="detail" role="dialog" aria-modal="true" aria-labelledby="titre-detail" hidden>
+  <div class="scene"><div class="plat"></div><canvas aria-label="Pizza en 3D : glisser pour la faire tourner"></canvas></div>
+  <section class="fiche defile"><h2 class="titre" id="titre-detail"></h2><p class="cout chiffre"></p><p class="avec"></p><dl></dl></section>
+  <button type="button" class="retour" aria-label="Revenir au catalogue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button>
+</div>
+<script type="module" src="./src/catalogue.js"></script>
+</body>
+</html>

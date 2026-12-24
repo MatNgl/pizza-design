@@ -1,0 +1,36 @@
+// La commande de bout en bout : ajouter, compter, retrait ou livraison, valider, heure = maintenant + 30 min. node scripts/commande.cjs <dossier> <style> [adresse du site]
+const { chromium } = require('playwright');
+(async () => {
+  const [O, s, site = `http://localhost:${process.env.PORT || 5191}/`] = process.argv.slice(2); const f = []; const vrai = (ok, quoi) => { if (!ok) f.push(quoi); };
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const c = await b.newContext({ viewport: { width: 390, height: 673 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }); const p = await c.newPage();
+  p.on('pageerror', (e) => f.push(e.message)); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|parallel_shader/.test(m.text()) && f.push(m.text())); p.on('response', (r) => r.status() >= 400 && f.push(r.status() + r.url()));
+  const pret = () => p.waitForFunction('window.__carte?.etat.pret && window.__toutPret', null, { timeout: 60000 });
+  const poser = (k) => p.evaluate((k) => { const c = __carte, m = c.moteur, d = m.dessiner; m.dessiner = () => {}; for (let i = 0; i < 260; i++) c.avancer(1 / 60); m.dessiner = d; c.roue.p = c.roue.cible = k; c.peindre(); }, k);
+  const lire = (q) => p.evaluate((q) => document.querySelector(q)?.textContent.replace(/\u00a0/g, ' ') ?? null, q); const photo = async (n) => { await p.waitForTimeout(450); await p.screenshot({ path: `${O}/${n}_${s}.png` }); };
+  await p.goto(`${site}commande.html?essai#${s}`); await pret(); await poser(3); vrai(await p.isHidden('.sac'), 'sac visible sans rien dedans'); await photo('p');
+  await p.tap('.rangee button'); await p.waitForTimeout(650); await p.tap('.rangee [data-sens="1"]'); await p.waitForTimeout(650); vrai(await lire('.sac b') === '2', 'le sac ne compte pas deux'); vrai(await lire('.rangee b') === '2', 'la fiche ne compte pas deux'); await photo('q');
+  await poser(1); vrai(await lire('.rangee') === 'Ajouter', 'le bouton ne suit pas la pizza'); await p.tap('.rangee button'); await p.waitForTimeout(650);
+  await p.tap('.sac'); await photo('r'); vrai(await lire('.total .chiffre') === '50 €', `total ${await lire('.total .chiffre')}`); vrai(/^Prêtes à \d+ h \d\d$/.test(await lire('.prevue')), await lire('.prevue'));
+  await p.tap('.lignes li[data-id=parma] [data-sens="-1"]'); vrai(await lire('.total .chiffre') === '32,50 €', `total après retrait ${await lire('.total .chiffre')}`);
+  await p.tap('.mode label:last-child'); await p.fill('#champ-nom', ''); await p.tap('.bouton[type=submit]'); vrai(!!(await lire('.erreur')), 'pas de message sans nom'); await p.fill('#champ-nom', 'Lucie'); await p.tap('.bouton[type=submit]'); vrai(/adresse/.test(await lire('.erreur')), 'pas de message sans adresse'); await p.fill('#champ-adresse', '12 rue des Lilas, Lyon'); await photo('t');
+  const large = await p.evaluate(() => { const s = document.querySelector('#comptoir section'); return s.scrollWidth > s.clientWidth + 1; }); vrai(!large, 'le comptoir déborde'); vrai(await p.evaluate(() => Math.abs(document.querySelector('#comptoir section').getBoundingClientRect().left) < 1), 'la page a glissé de côté');
+  await p.tap('.bouton[type=submit]'); await photo('s'); const h = await lire('.heure'); const attendue = await p.evaluate(() => [0, 60000].map((m) => { const d = new Date(Date.now() + 30 * 60000 - m); return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`; }));
+  vrai(attendue.includes(h), `heure ${h}, attendue ${attendue[0]}`); vrai(/Livraison/.test(await lire('.quand')) && /Lucie/.test(await lire('.quand')), 'mode ou nom absent');
+  await p.reload(); await pret(); await poser(0); vrai(await lire('.sac b') === h, 'heure perdue au rechargement'); await p.tap('.sac'); await p.tap('.bouton.large'); vrai(await p.isHidden('.sac') && await p.isHidden('#comptoir'), 'nouvelle commande ne vide pas');
+  // tailles : rien ne se recouvre, bouton compris
+  for (const [w, h] of [[320, 568], [360, 640], [390, 673], [430, 932], [768, 1024], [844, 390], [1024, 768], [1440, 900], [1920, 1080]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
+    f.push(...await p.evaluate(([w, h]) => { const q = [], r = (s) => { const e = [...document.querySelectorAll(s)].map((x) => x.getBoundingClientRect()).filter((x) => x.width); return e.length ? [Math.min(...e.map((x) => x.left)), Math.min(...e.map((x) => x.top)), Math.max(...e.map((x) => x.right)), Math.max(...e.map((x) => x.bottom))] : null; };
+      const croise = (a, b) => a && b && Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 0 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 0;
+      document.querySelector('.sac').hidden = false; document.querySelector('.sac').classList.add('prise'); document.querySelector('.sac').lastElementChild.textContent = '23 h 59';
+      for (let k = 0; k < 5; k++) { __carte.roue.p = __carte.roue.cible = k; __carte.peindre(); const z = { nom: r('.noms .la span:not(.mot)'), ing: r('.garnitures .la span:not(.mot)'), prix: r('.prix .la span:not(.mot)'), repere: r('.repere i'), bouton: r('.rangee button') }; const n = __carte.CARTE[k].nom;
+        for (const a of ['nom', 'ing', 'prix']) for (const b of ['bouton', 'repere']) { const A = z[a] && [z[a][0], z[a][1] + 3, z[a][2], z[a][3] - 4]; if (croise(A, z[b])) q.push(`${w}x${h} ${n} ${a}/${b}`); } if (croise(z.bouton, z.repere)) q.push(`${w}x${h} bouton/repère`); if (z.bouton[3] > h - 6 || z.bouton[2] > w - 6) q.push(`${w}x${h} bouton sort`); }
+      if (croise(r('.sac'), r('.enseigne'))) q.push(`${w}x${h} sac/enseigne`); document.querySelector('.sac').hidden = true; return q; }, [w, h]));
+  }
+  // contraste des boutons et du comptoir, pour les cinq pizzas
+  f.push(...await p.evaluate(() => { const q = [], lum = (t) => { const v = t.trim().split(/\s+/).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }; const g = getComputedStyle(document.querySelector('#site'));
+    const val = (n) => { let v = g.getPropertyValue(n); for (let i = 0; i < 4 && /var\((--\w+)\)/.test(v); i++) v = g.getPropertyValue(v.match(/var\((--\w+)\)/)[1]); return v; };
+    for (let k = 0; k < 5; k++) { __carte.roue.p = __carte.roue.cible = k; __carte.peindre(); for (const [a, b] of [['--bouton', '--sur'], ['--page', '--texte']]) { const x = lum(val(a)), y = lum(val(b)); const c = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); if (!(c >= 4.5)) q.push(`contraste ${__carte.CARTE[k].nom} ${a}/${b} ${c.toFixed(2)}`); } } return q; }));
+  console.log(s, f.length ? [...new Set(f)].slice(0, 12).join('\n   ') : 'OK'); await b.close();
+})();

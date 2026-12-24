@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); (async () => {
   await p.waitForFunction('window.__toutPret', null, { timeout: 60000 });
   await p.evaluate(() => { __carte.moteur.dessiner = () => {}; });
   const vu = [];
-  for (const s of process.argv[3] ? [process.argv[3]] : ['controra', 'ruzzola', 'lido', 'lume', 'nebbia']) {
+  for (const s of process.argv[3] ? [process.argv[3]] : ['controra', 'ruzzola', 'lido', 'lume', 'nebbia', 'tovaglia', 'flipper']) {
     await p.tap(`#sommaire a[data-style=${s}]`); await p.waitForFunction(`__carte.etat.style==='${s}' && __carte.etat.leve===1 && !__carte.etat.tourne`, null, { timeout: 30000 });
     const s2 = await c.newCDPSession(p); const T = (type, x) => s2.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: 260 }] });
     await T('touchStart', 10); await T('touchMove', 200); await T('touchEnd'); const bord = await p.evaluate('__carte.roue.p'); // bord gauche : au système

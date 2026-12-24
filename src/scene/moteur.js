@@ -46,10 +46,10 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048 } = {}) 
   const taille = (l, h, dpr) => { L = l; H = h; renderer.setPixelRatio(dpr); renderer.setSize(l, h, false); };
 
   /** vue : { rayon, cx, cy } en px CSS. visibles : [{ id, x (en rayons), angle }]. */
-  const cadrer = ({ rayon, cx, cy }) => {
+  const cadrer = ({ rayon, cx, cy, pente = INCLINAISON }) => {
     const d = H / 2 / (Math.tan(CHAMP * Math.PI / 360) * rayon);
-    camera.position.set(0, d * Math.cos(INCLINAISON), d * Math.sin(INCLINAISON));
-    camera.up.set(0, 0, -1); camera.lookAt(0, 0, 0);
+    camera.position.set(0, d * Math.cos(pente), d * Math.sin(pente));
+    camera.up.set(0, Math.sin(pente), -Math.cos(pente)); camera.lookAt(0, 0, 0);
     camera.near = d - 2.5; camera.far = d + 2.5; camera.aspect = L / H;
     camera.setViewOffset(L, H, L / 2 - cx, H / 2 - cy, L, H);
     const bord = Math.max(cx, L - cx) / rayon;

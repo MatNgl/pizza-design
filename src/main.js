@@ -1,10 +1,15 @@
 import './style.css';
 import { CARTE, N, modulo } from './carte.js';
 import { STYLES } from './styles/index.js';
-import { doux, entiere } from './styles/commun.js';
+import { doux, entiere, rangee } from './styles/commun.js';
 import { creerRoue } from './roue.js';
 import { creerTexte, listeEcrite, prixEcrit } from './texte.js';
 import { fondre } from './couleur.js';
+import { peindreHaut } from './haut.js';
+import { creerSommaire, PAGE } from './sommaire.js';
+
+// La page « commande » est la même roue, avec un bouton dans la fiche et un panier.
+const vente = PAGE.id === 'commande' ? await import('./panier.js') : null; if (vente) rangee.haut = vente.RANGEE;
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -47,22 +52,6 @@ function cadrer() {
   for (const im of fixes.children) Object.assign(im.style, { left: `${g.cx}px`, top: `${g.cy}px`, width: `${g.rayon * 2.2}px`, height: `${g.rayon * 2.2}px` });
 }
 
-/* ---------- couleur du haut de l'écran ---------- */
-// Brave (iOS) peint la bande de l'heure avec la couleur d'avant le dernier changement : on confirme donc plusieurs fois,
-// en variant le bleu d'un cran, pour que la couleur « d'avant » soit déjà la bonne.
-let teinteHaut = ''; let rappels = [];
-function peindreHaut(c) {
-  if (c === teinteHaut) return; teinteHaut = c;
-  const voisin = `#${(parseInt(c.slice(1), 16) ^ 1).toString(16).padStart(6, '0')}`;
-  const poser = (k) => {
-    document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.remove());
-    const m = document.createElement('meta'); m.name = 'theme-color'; m.content = k; document.head.append(m);
-    document.documentElement.style.backgroundColor = document.body.style.backgroundColor = k;
-  };
-  rappels.forEach(clearTimeout); poser(c);
-  rappels = [[120, voisin], [420, c], [1300, voisin]].map(([ms, k]) => setTimeout(poser, ms, k));
-}
-
 /* ---------- une image ---------- */
 let derniers = [];
 function peindre() {
@@ -90,7 +79,7 @@ function peindre() {
   for (const k in style.teintes) site.style.setProperty(k, fondre(style.teintes[k](a.id), style.teintes[k](b.id), f));
   mer.style.transform = maree >= 1 ? '' : `translateY(${((1 - maree) * (g.H - g.horizon + 20)).toFixed(1)}px)`;
   texte.poser(entree ? 0 : p, leve); texte.reperer(entree ? 0 : p, doux(leve * 1.4 - 0.4));
-  peindreHaut(style.haut(CARTE[entree ? 0 : modulo(Math.round(p))].id));
+  const ici = CARTE[entree ? 0 : modulo(Math.round(p))]; peindreHaut(style.haut(ici.id)); panier?.suivre(ici);
 }
 
 /* ---------- horloge : elle s'arrête dès que rien ne bouge ---------- */
@@ -131,12 +120,13 @@ function dire() {
 
 /* ---------- gestes ---------- */
 const disponible = (k) => !moteur || moteur.pretes.has(CARTE[modulo(k)].id);
+const panier = vente?.creerPanier({ site, centre: () => g && { x: g.cx, y: g.cy, r: g.rayon }, reduit });
 let doigt = null, x0 = 0, parcouru = 0;
 const BORD = 24; // laissé au geste « retour » de l'iPhone
 let lancee = false; // elle roulait quand on l'a touchée : le doigt l'attrape, il ne l'agrandit pas
 site.addEventListener('pointerdown', (e) => {
   if (doigt === null) { parcouru = 0; lancee = Math.abs(roue.p - roue.cible) > 0.02; }
-  if (!pret || !style || doigt !== null || e.button > 0 || e.target.closest('a') || (e.pointerType === 'touch' && e.clientX < BORD)) return;
+  if (!pret || !style || doigt !== null || e.button > 0 || e.target.closest('a, button, #comptoir') || (e.pointerType === 'touch' && e.clientX < BORD)) return;
   doigt = e.pointerId; x0 = e.clientX; entree = false; roue.saisir(e.timeStamp); document.body.classList.add('tenue');
   try { site.setPointerCapture(doigt); } catch { /* pointeur déjà parti */ }
 });
@@ -161,32 +151,28 @@ const surVerre = (x, y) => { const r = $('.verre').getBoundingClientRect(); retu
 const touchee = (x, y) => surVerre(x, y) ? undefined : derniers.filter((v) => Math.hypot(x - g.cx - v.dx, y - g.cy) < g.rayon * 1.05).sort((a, b) => a.loin - b.loin)[0];
 // Un toucher sans glisser : une voisine arrive en roulant ; celle du centre s'agrandit (téléphone), un second toucher la range.
 site.addEventListener('click', (e) => {
-  if (!pret || !style || e.target.closest('a, button') || parcouru > 8) return;
+  if (!pret || !style || e.target.closest('a, button, #comptoir') || parcouru > 8) return;
   const v = touchee(e.clientX, e.clientY);
   if (v && v.k !== roue.cible) pas(v.k - roue.cible); else if (lancee) return; else if (zoom.cible) agrandir(false); else if (v) agrandir(true);
 });
 site.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || doigt !== null || !g || !style) return; const v = touchee(e.clientX, e.clientY); site.classList.toggle('voisine', !!v && v.k !== roue.cible); });
-addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pas(1); else if (e.key === 'ArrowLeft') pas(-1); else if (e.key === 'Escape' && zoom.cible) agrandir(false); else if (e.key === 'Escape' && style) location.hash = ''; });
+addEventListener('keydown', (e) => { if (panier?.ouvert) return; if (e.key === 'ArrowRight') pas(1); else if (e.key === 'ArrowLeft') pas(-1); else if (e.key === 'Escape' && zoom.cible) agrandir(false); else if (e.key === 'Escape' && style) location.hash = ''; });
 $('#avant').onclick = () => pas(-1); $('#apres').onclick = () => pas(1); $('#entiere').onclick = () => agrandir(!zoom.cible);
 // la page ne défile ni ne rebondit ; le bord gauche reste au système
 let bord = false;
 addEventListener('touchstart', (e) => { bord = e.touches[0].clientX < BORD; }, { passive: true });
-document.addEventListener('touchmove', (e) => { if (!bord && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', (e) => { if (!bord && e.cancelable && !e.target.closest?.('.defile')) e.preventDefault(); }, { passive: false });
 addEventListener('contextmenu', (e) => tactile && e.preventDefault());
 addEventListener('dragstart', (e) => e.preventDefault());
 
 /* ---------- ouvrir un style, revenir au choix ---------- */
 const IMG = `${import.meta.env.BASE_URL}img/`;
-for (const s of STYLES) {
-  const a = document.createElement('a'); a.href = `#${s.id}`; a.dataset.style = s.id; 
-  for (const f of ['bande', 'colonne']) a.style.setProperty(`--${f}`, `url("${new URL(`${IMG}${f}-${s.id}.webp`, document.baseURI)}")`);
-  for (const k in s.teintes) { const c = s.teintes[k](s.vitrine); a.style.setProperty(k, fondre(c, c, 0)); }
-  const n = document.createElement('span'); n.textContent = s.nom; n.className = 'noms-choix'; a.append(n); sommaire.append(a);
-}
+creerSommaire(sommaire);
 let tour = 0;
 async function router() {
   const voulu = STYLES.find((s) => s.id === location.hash.slice(1)); const moi = ++tour;
-  if (!voulu) { style = null; pret = false; site.hidden = true; sommaire.hidden = false; document.title = 'Cinq pizzas, sept styles'; peindreHaut('#000000'); return; }
+  panier?.fermer();
+  if (!voulu) { style = null; pret = false; site.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#000000'); return; }
   pret = false; style = null; sommaire.hidden = true; site.hidden = false; document.body.classList.toggle('attend', true);
   site.dataset.style = voulu.id; document.title = voulu.nom; enseigne.textContent = voulu.nom; peindreHaut(voulu.haut(CARTE[0].id));
   site.style.background = voulu.haut(CARTE[0].id); mer.style.transform = 'translateY(200%)'; canvas.style.visibility = 'hidden';
