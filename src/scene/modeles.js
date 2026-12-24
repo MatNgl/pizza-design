@@ -4,9 +4,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { sorties } from '../../aliments.json'; // l'empreinte de chaque fichier pris dans la banque
 
 const RACINE = new URL(import.meta.env.BASE_URL, location.href).href;
-export const adresse = (f) => RACINE + f;
+/** L'adresse change quand le fichier change : un navigateur ne peut pas garder l'ancien modèle avec la nouvelle pose. */
+export const adresse = (f) => RACINE + f + (sorties[f] ? `?v=${sorties[f]}` : '');
 
 export function creerModeles(renderer) {
   const ktx = new KTX2Loader().setTranscoderPath(adresse('basis/')).setWorkerLimit(3).detectSupport(renderer);

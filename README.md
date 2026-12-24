@@ -84,10 +84,11 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 | `src/catalogue.js`, `src/assiettes.js` | le catalogue, sa vue 3D et les assiettes de chaque style |
 | `src/panier.js` | le mode commande : interrupteur, panier, trois modes, suivi |
 | `src/boutique.css` | ce que le catalogue et le mode commande ajoutent aux styles |
-| `blender/` | fabrication et pose des ingrédients (`recettes.json`, `assemble.py`, `champignons.py`, `spianata.py`) |
-| `scripts/` | `pizza.sh` fabrique une pizza de bout en bout ; contrôles et captures |
+| `public/models`, `public/contact` | copiés de la banque de modèles, ne pas modifier ici |
+| `aliments.json` | ce que le site a pris dans la banque, et la version |
+| `scripts/` | `images.sh` refait les images des pizzas ; contrôles et captures |
 
-**Refaire ou ajouter une pizza** : tout est dans [docs/PIZZAS.md](docs/PIZZAS.md), avec ce qui diffère de [pizza-carte](https://github.com/MatNgl/pizza-carte), d'où viennent les pâtes et les ingrédients d'origine.
+**Refaire ou ajouter une pizza** : les modèles 3D viennent de la banque [blender-aliments](https://github.com/MatNgl/blender-aliments), partagée avec [pizza-carte](https://github.com/MatNgl/pizza-carte). La marche à suivre est dans [docs/PIZZAS.md](docs/PIZZAS.md).
 
 ## Contrôles
 

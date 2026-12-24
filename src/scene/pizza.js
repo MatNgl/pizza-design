@@ -6,7 +6,7 @@ const HERBES = { basil: 1, arugula: 0.8 };
 const CHAIR = {
   pate: [0.3, '#ffdcb4'], mozzarella: [0.35, '#fff0dc'], gorgonzola: [0.3, '#fff0dc'], goat_cheese: [0.35, '#fff3e0'], parmesan: [0.4, '#ffdf9f'],
   basil: [0.4, '#c4e46a'], arugula: [0.45, '#c4e46a'], cherry_tomato: [0.35, '#ff6b40'], ham: [0.4, '#ffb8a4'], prosciutto: [0.4, '#ff9c86'],
-  mushroom: [0.35, '#ffe4c0'], chili: [0.3, '#ff6a48'], salami: [0.25, '#ff8460'], olive: [0.08, '#c9a08c'],
+  mushroom_design: [0.35, '#ffe4c0'], chili: [0.3, '#ff6a48'], salami: [0.25, '#ff8460'], olive: [0.08, '#c9a08c'],
   tuna: [0.35, '#ffd2b8'], red_onion: [0.45, '#f29cc0'], caper: [0.2, '#c8d08a'], zucchini: [0.4, '#dbe68a'], eggplant: [0.35, '#f0d8a8'], pepper: [0.45, '#ff8a4a'], truffle: [0.12, '#d8b48c'],
 };
 
@@ -52,7 +52,7 @@ const _axe = new THREE.Vector3();
 
 export async function creerPizza(modeles, recette) {
   const [pate, pose, contact, ...garnitures] = await Promise.all([
-    modeles.modele('base', recette.pate), modeles.disposition(recette.id), modeles.contact(recette.id),
+    modeles.modele('base', recette.pate), modeles.disposition(recette.pose), modeles.contact(recette.pose),
     ...recette.garnitures.map((n) => modeles.modele('toppings', n)),
   ]);
   const groupe = new THREE.Group(); const jour = { value: 1 };
