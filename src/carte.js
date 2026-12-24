@@ -10,6 +10,12 @@ export const CARTE = [
     details: { 'Goût': 'Frais et salé', 'Base': 'Sauce tomate', 'Cuisson': 'Garnie en partie à la sortie du four', 'Taille': '32 cm', 'Allergènes': 'Gluten, lait' } },
   { id: 'diavola', nom: 'Diavola', prix: 14.5, pate: 'rosso', garnitures: ['salami', 'olive', 'chili', 'basil'], angle: 0, ingredients: ['Mozzarella', 'spianata', 'olives noires', 'piments entiers', 'basilic rôti'],
     details: { 'Goût': 'Piquant', 'Base': 'Sauce tomate', 'Cuisson': '90 secondes, four à bois', 'Taille': '32 cm', 'Allergènes': 'Gluten, lait' } },
+  { id: 'ortolana', nom: 'Ortolana', prix: 14, pate: 'rosso', garnitures: ['eggplant', 'zucchini', 'pepper', 'cherry_tomato'], angle: 0, ingredients: ['Mozzarella', 'aubergines et courgettes grillées', 'poivrons', 'tomates cerises'],
+    details: { 'Goût': 'Grillé et doux', 'Base': 'Sauce tomate', 'Cuisson': '90 secondes, four à bois', 'Taille': '32 cm', 'Allergènes': 'Gluten, lait' } },
+  { id: 'tartufo', nom: 'Tartufo', prix: 18.5, pate: 'bianco', garnitures: ['mushroom', 'truffle', 'parmesan'], angle: 0, ingredients: ['Crème', 'champignons', 'truffe noire', 'copeaux de parmesan'],
+    details: { 'Goût': 'Boisé et rond', 'Base': 'Crème', 'Cuisson': 'Truffe râpée à la sortie du four', 'Taille': '32 cm', 'Allergènes': 'Gluten, lait' } },
+  { id: 'tonno', nom: 'Tonno', prix: 14.5, pate: 'rosso', garnitures: ['tuna', 'red_onion', 'olive', 'caper'], angle: 0, ingredients: ['Mozzarella', 'thon', 'oignon rouge', 'olives noires', 'câpres'],
+    details: { 'Goût': 'Salé et iodé', 'Base': 'Sauce tomate', 'Cuisson': '90 secondes, four à bois', 'Taille': '32 cm', 'Allergènes': 'Gluten, lait, poisson' } },
 ];
 export const N = CARTE.length;
 export const modulo = (k) => ((k % N) + N) % N;

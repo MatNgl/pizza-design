@@ -2,6 +2,7 @@
 import { GESTES, fiche, scene } from './commun.js';
 const MUR = { // noir du mur, halo de la lampe
   margherita: ['#0B0504', '#5A1C10'], quattro: ['#0B0803', '#5E3F12'], regina: ['#0A0506', '#4E1A22'], parma: ['#060805', '#2F3A17'], diavola: ['#090404', '#561308'],
+  ortolana: ['#070805', '#37451A'], tartufo: ['#090706', '#4A3524'], tonno: ['#050709', '#1C3A4A'],
 };
 export default {
   id: 'lume', vitrine: 'parma', nom: 'Lume', police: '400 40px Bodoni', haut: (id) => MUR[id][0],

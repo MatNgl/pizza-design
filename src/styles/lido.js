@@ -3,8 +3,9 @@ import { GESTES, fiche, scene } from './commun.js';
 const TOILE = { // rayure, blanc, autour
   margherita: ['#E5352B', '#FFF8EC', '#7FD0E6'], quattro: ['#F7B500', '#FFF9E6', '#F27D8C'], regina: ['#EF5A9A', '#FFF6F2', '#FFCB3D'],
   parma: ['#1C8C62', '#FBFAEC', '#FFB9A0'], diavola: ['#1F2F8F', '#FFF7EC', '#FF7A3C'],
+  ortolana: ['#7A4BC2', '#FBF7FF', '#B7DE7A'], tartufo: ['#8A5A34', '#FFF6E8', '#E9C9A0'], tonno: ['#12A3B4', '#F6FFFD', '#FF9E8A'],
 };
-const ENCRE = { margherita: '#7A0F12', quattro: '#4A2000', regina: '#7A0F45', parma: '#063D2A', diavola: '#141C5C' };
+const ENCRE = { margherita: '#7A0F12', quattro: '#4A2000', regina: '#7A0F45', parma: '#063D2A', diavola: '#141C5C', ortolana: '#3B1A78', tartufo: '#47240C', tonno: '#064A57' };
 
 export default {
   id: 'lido', vitrine: 'diavola', nom: 'Lido', police: '400 40px Shrikhand', haut: (id) => TOILE[id][2],

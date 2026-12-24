@@ -40,7 +40,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .mot { overflow: hidden; vertical-align: top; }
 .prix { right: 0; height: 1em; bottom: var(--prix-bas); font-size: var(--prix); line-height: 1; font-variant-numeric: lining-nums; }
 .prix .ligne { right: -10px; padding: 0 10px; top: -.06em; height: 1.1em; line-height: 1.1; overflow: hidden; white-space: nowrap; }
-.repere { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; display: flex; justify-content: center; align-items: center; gap: 13px; }
+.repere { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; display: flex; justify-content: center; align-items: center; gap: 9px; }
 .repere i { display: block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; transform: scale(calc(.44 + .56 * var(--ici))); }
 .lecture { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #fixes { position: absolute; inset: 0; }
@@ -70,7 +70,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 [data-style=ruzzola] .garnitures { font-weight: 600; }
 [data-style=ruzzola] .prix { font-weight: 900; font-stretch: 75%; color: rgb(var(--trait)); }
 [data-style=ruzzola] .repere { gap: 5px; justify-content: flex-start; }
-[data-style=ruzzola] .repere i { width: 26px; height: 5px; border-radius: 0; color: rgb(var(--trait)); transform: skewX(-24deg) scaleY(calc(.4 + .6 * var(--ici))); }
+[data-style=ruzzola] .repere i { width: 15px; height: 5px; border-radius: 0; color: rgb(var(--trait)); transform: skewX(-24deg) scaleY(calc(.4 + .6 * var(--ici))); }
 
 /* ---------- Lido ---------- */
 [data-style=lido] { font-family: Outfit, 'Avenir Next', sans-serif; color: rgb(var(--encre)); }
@@ -149,12 +149,12 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 [data-style=flipper] .repere i { width: 11px; height: 11px; background: radial-gradient(circle at 35% 30%, #fff, #b9b6b8 45%, #5c595c); }
 
 @media (min-aspect-ratio: 23/20) {
-  [data-style=flipper] .enseigne { left: var(--marge); transform: none; font-size: clamp(32px, 2.8vw, 50px); }
+  [data-style=flipper] .enseigne { left: calc(24px + 46px + 22px); transform: none; font-size: clamp(32px, 2.8vw, 50px); }
   .repere { left: auto; width: 240px; justify-content: flex-end; }
   [data-style=ruzzola] .repere { justify-content: flex-end; }
   [data-style=ruzzola] .enseigne { color: #fff; }
   [data-style=nebbia] .verre { background: linear-gradient(rgb(255 255 255 / .36), rgb(var(--air) / .78) 36%, rgb(var(--air) / .84)); }
-  [data-style=controra] .enseigne, [data-style=ruzzola] .enseigne, [data-style=lume] .enseigne, [data-style=nebbia] .enseigne { left: var(--marge); transform: none; font-size: clamp(17px, 1.6vw, 28px); }
+  [data-style=controra] .enseigne, [data-style=ruzzola] .enseigne, [data-style=lume] .enseigne, [data-style=nebbia] .enseigne { left: calc(24px + 46px + 22px); transform: none; font-size: clamp(17px, 1.6vw, 28px); }
 }
 
 /* Sans flou : teinte presque opaque, tout reste lisible. */

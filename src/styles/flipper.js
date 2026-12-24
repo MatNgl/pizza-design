@@ -3,8 +3,9 @@ import { GESTES, fiche, scene } from './commun.js';
 const SALLE = { // vinyle, bois, néon
   margherita: ['#B80F1C', '#6B3716', '#FF3B3B'], quattro: ['#C97A08', '#5E3A18', '#FF9D1E'], regina: ['#A51846', '#5F2C1C', '#FF4F8E'],
   parma: ['#0B7568', '#5A3A1C', '#22E0C0'], diavola: ['#7E0A12', '#4A2412', '#FF4A1C'],
+  ortolana: ['#3F7A1E', '#5C3B18', '#9BE82E'], tartufo: ['#7A4520', '#4E2E18', '#FFB765'], tonno: ['#1B5FA6', '#5A351C', '#3FB8FF'],
 };
-const NUIT = { margherita: '#2C0508', quattro: '#2A1402', regina: '#2A0514', parma: '#03211D', diavola: '#1E0305' };
+const NUIT = { margherita: '#2C0508', quattro: '#2A1402', regina: '#2A0514', parma: '#03211D', diavola: '#1E0305', ortolana: '#0F2104', tartufo: '#221106', tonno: '#041730' };
 
 export default {
   id: 'flipper', vitrine: 'diavola', nom: 'Flipper', police: '400 40px Yellowtail', haut: (id) => NUIT[id],

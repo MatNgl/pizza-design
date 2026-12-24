@@ -1,5 +1,5 @@
 // Chargement des pâtes et des ingrédients. Chaque fichier n'est demandé qu'une fois et reste en mémoire :
-// grâce aux textures compressées (KTX2), les cinq pizzas réunies tiennent largement dans le budget du téléphone.
+// grâce aux textures compressées (KTX2), toutes les pizzas réunies tiennent largement dans le budget du téléphone.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';

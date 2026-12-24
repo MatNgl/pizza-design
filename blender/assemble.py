@@ -11,14 +11,8 @@ A = ap.parse_args(); OUT = A.out or f'{ROOT}/public'
 PIZZAS = json.load(open(f'{ROOT}/blender/recettes.json'))
 C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # glTF -> Blender
 
-# par pizza et par modèle : nombre, rayon max des centres, échelle min/max, enfoncement, inclinaison aléatoire
-R = {
- 'margherita': {'mozzarella': (6, .60, .6, .95, .012, .0), 'basil': (10, .66, .55, 1.12, 0, .22)},
- 'regina': {'ham': (7, .52, .82, 1.0, .010, .03), 'mushroom': (20, .58, .66, .98, .005, .06), 'olive': (11, .74, .9, 1.1, .006, .2)},
- 'quattro': {'goat_cheese': (4, .56, .74, .92, .012, .02), 'gorgonzola': (11, .68, .85, 1.25, .008, .04), 'parmesan': (16, .68, .62, .95, .004, .02)},
- 'diavola': {'salami': (15, .68, .94, 1.06, .008, .05), 'olive': (9, .70, .85, 1.0, .010, .3), 'chili': (11, .68, .8, 1.05, .003, .12), 'basil': (6, .62, .75, 1.05, 0, .22)},
- 'parma': {'cherry_tomato': (9, .68, .85, 1.05, .012, .10), 'prosciutto': (6, .50, .82, 1.0, .010, .04), 'arugula': (20, .62, .55, .92, .002, .10), 'parmesan': (9, .64, .40, .64, .002, .04)},
-}
+# Tout ce qui distingue une pizza d'une autre est dans recettes.json. Par ingrédient, pose = nombre, rayon max des centres, échelle min, max, enfoncement, inclinaison aléatoire ;
+# variantes = ne prendre que les modèles dont le nom contient ce mot. Par pizza : seed = tirage de la disposition, sans = pièces retirées après la pose.
 N = 440; H = 1.1; cell = 2 * H / N
 
 def src(kind, name):
@@ -57,12 +51,10 @@ def build(p):
     # les grosses pièces choisissent leur place en premier ; l'ordre de chute (t) reste celui de la recette
     for L, ing in sorted(enumerate(layers), key=lambda e: e[1]['model'] not in ('goat_cheese', 'prosciutto')):
         if layers[0]['model'] and any(q['model'] == 'prosciutto' for q in layers): L = 0 if ing['model'] == 'prosciutto' else L + (L < [q['model'] for q in layers].index('prosciutto'))  # le jambon tombe d'abord, le reste se pose dessus
-        m = ing['model']; cnt, outer, s0, s1, sink, tilt = R[p['id']][m]
+        m = ing['model']; cnt, outer, s0, s1, sink, tilt = ing['pose']
         vs = sorted(load(src('top', m)), key=lambda o: o.name)
         # variantes préférées selon la pizza (repli : toutes)
-        want = {('parmesan', 'quattro'): lambda n: 'shred' in n, ('olive', 'diavola'): lambda n: 'whole' in n, ('olive', 'regina'): lambda n: 'whole' in n,
-                ('olive', 'tonno'): lambda n: 'whole' not in n and n[:7] not in ('olive_d', 'olive_e'), ('chili', 'diavola'): lambda n: 'whole' in n,
-                ('basil', 'diavola'): lambda n: 'roast' in n}.get((m, p['id'])) or (lambda n: 'shred' not in n and 'roast' not in n and 'whole' not in n if m in ('parmesan', 'basil') else True)
+        want = (lambda n: ing['variantes'] in n) if 'variantes' in ing else (lambda n: 'shred' not in n and 'roast' not in n and 'whole' not in n if m in ('parmesan', 'basil') else True)
         pick = [o for o in vs if want(o.name)] or vs
         for o in [o for o in vs if o not in pick]: bpy.data.objects.remove(o)
         vs = pick

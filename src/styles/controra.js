@@ -1,4 +1,4 @@
-// CONTRORA. L'heure chaude de la sieste : la pizza est le soleil, le milieu de l'écran l'horizon, le verre la mer. Cinq pizzas, cinq heures du jour.
+// CONTRORA. L'heure chaude de la sieste : la pizza est le soleil, le milieu de l'écran l'horizon, le verre la mer. À chaque pizza son heure du jour.
 import { GESTES, fiche, scene } from './commun.js';
 const CIEL = {
   margherita: ['#FFE9B0', '#FFCB8A', '#FFA184', '#F67F98', '#CF68B0', '#9A5BC4', '#6A4DB8'], // l'aube
@@ -6,8 +6,11 @@ const CIEL = {
   regina: ['#FFD75E', '#FFB233', '#FF8A1F', '#FA5F22', '#E53A33', '#BE2145', '#8E1550'],     // le couchant
   parma: ['#F2FF9E', '#C2F277', '#83DD72', '#3DBF7A', '#129A7C', '#0A7473', '#0A5361'],      // le rayon vert
   diavola: ['#FF6A2B', '#E23A2A', '#A81E3C', '#6C1547', '#3E1247', '#220F3A', '#130B2A'],    // la nuit
+  ortolana: ['#FDF8CF', '#F5E382', '#D8CE50', '#A3B344', '#6B9040', '#44682F', '#2B4A20'],   // le matin au potager
+  tartufo: ['#FFF8E6', '#EBDCC4', '#CDB8A2', '#A69386', '#7C6D70', '#54495A', '#352F45'],    // la pleine lune
+  tonno: ['#FFF3E0', '#FFD9C2', '#F5B9B4', '#C79CC0', '#8C86C4', '#4F70B8', '#26559B'],      // le large, avant l'aube
 };
-const MER = { margherita: '#3A1C66', quattro: '#06357A', regina: '#55093C', parma: '#043343', diavola: '#0C0720' };
+const MER = { margherita: '#3A1C66', quattro: '#06357A', regina: '#55093C', parma: '#043343', diavola: '#0C0720', ortolana: '#1A3012', tartufo: '#1C1828', tonno: '#0C2B58' };
 const TRAITS = Array.from({ length: 9 }, (_, i) => ({ y: 0.1 + 0.062 * i + 0.012 * ((i * 7) % 3), l: 0.62 * Math.exp(-i * 0.26) + 0.05, x: (((i * 0.618) % 1) - 0.5) * 0.36 }));
 
 export default {

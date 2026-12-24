@@ -20,7 +20,7 @@ const { chromium } = require('playwright'); (async () => {
     await T('touchStart', 300); for (const x of [260, 200, 150]) await T('touchMove', x); await T('touchEnd'); await calme(); if (String(await etat()) !== '2,1') err.push(`${s} glisser en grand : ${await etat()}`);
     await attendu('ranger', 195, 300, [2, 0]); await attendu('texte', 100, 560, [2, 0]);
     vu.push([s, bord, await p.evaluate(() => [__carte.roue.p, document.querySelector('.noms .la').textContent, document.querySelector('meta[name=theme-color]').content])].join(' '));
-    await p.tap('.enseigne'); await p.waitForSelector('#sommaire:not([hidden])');
+    await p.tap(vu.length % 2 ? '.enseigne' : '.coin .retour'); await p.waitForSelector('#sommaire:not([hidden])');
   }
   console.log(vu.join('\n'), '\nerreurs', err); await b.close();
 })();

@@ -1,12 +1,13 @@
 # pizza-design
 
-La carte d'une pizzeria fictive, avec cinq pizzas 3D faites dans Blender. Trois présentations, chacune en sept styles, à comparer.
+La carte d'une pizzeria fictive, avec huit pizzas 3D faites dans Blender. Deux présentations, chacune en sept styles.
 
 | Page | Lien | Ce qu'on y fait |
 |---|---|---|
 | La roue | https://matngl.github.io/pizza-design/ | On glisse le doigt : les pizzas roulent d'un écran à l'autre |
-| Le catalogue | https://matngl.github.io/pizza-design/catalogue.html | On fait défiler les cinq pizzas vues de haut ; en toucher une l'ouvre en 3D, avec ses détails |
-| La commande | https://matngl.github.io/pizza-design/commande.html | La roue, avec panier, retrait ou livraison, et l'heure prévue |
+| Le catalogue | https://matngl.github.io/pizza-design/catalogue.html | On fait défiler les pizzas vues de haut ; en toucher une l'ouvre en 3D, avec ses détails |
+
+**Le mode commande** s'allume et s'éteint avec l'interrupteur en haut à droite, dans tous les styles des deux pages. Éteint : la carte du restaurant. Allumé : on ajoute au panier et on commande, sur place, à emporter ou en livraison.
 
 ## Les sept styles
 
@@ -20,7 +21,7 @@ La carte d'une pizzeria fictive, avec cinq pizzas 3D faites dans Blender. Trois 
 | Tovaglia | [#tovaglia](https://matngl.github.io/pizza-design/#tovaglia) | La trattoria italienne : nappe à carreaux, store tricolore, assiettes en majolique | Les lettres sautent comme une pâte qu'on lance |
 | Flipper | [#flipper](https://matngl.github.io/pizza-design/#flipper) | Le diner américain des années 80 : banquettes en vinyle, damier, chrome et néon | Les lettres tournent comme les pages d'un juke-box |
 
-Ajouter le nom du style à l'adresse ouvre aussi le catalogue et la commande, par exemple [catalogue.html#lido](https://matngl.github.io/pizza-design/catalogue.html#lido) ou [commande.html#flipper](https://matngl.github.io/pizza-design/commande.html#flipper).
+Le nom du style marche aussi pour le catalogue, par exemple [catalogue.html#lido](https://matngl.github.io/pizza-design/catalogue.html#lido).
 
 ## La carte
 
@@ -31,6 +32,9 @@ Ajouter le nom du style à l'adresse ouvre aussi le catalogue et la commande, pa
 | Regina | mozzarella, jambon cuit, champignons, olives noires | 14 € |
 | Parma | mozzarella, jambon de Parme, roquette, tomates cerises, copeaux de parmesan | 17,50 € |
 | Diavola | mozzarella, spianata, olives noires, piments entiers, basilic rôti | 14,50 € |
+| Ortolana | mozzarella, aubergines et courgettes grillées, poivrons, tomates cerises | 14 € |
+| Tartufo | crème, champignons, truffe noire, copeaux de parmesan | 18,50 € |
+| Tonno | mozzarella, thon, oignon rouge, olives noires, câpres | 14,50 € |
 
 ## Utilisation
 
@@ -38,16 +42,17 @@ Ajouter le nom du style à l'adresse ouvre aussi le catalogue et la commande, pa
 
 - **Changer de pizza** : glisser au doigt ou à la souris, toucher ou cliquer une voisine, ou utiliser les flèches du clavier. La carte tourne en boucle.
 - **Voir la pizza en entier** (sur téléphone) : toucher celle du centre. Un second toucher revient à la fiche.
-- **Revenir au choix des styles** : toucher le nom du restaurant en haut de l'écran.
+- **Revenir à l'accueil** : la flèche en haut à gauche, ou le nom du restaurant.
 
 **Le catalogue**
 
 - Les pizzas sont des images fixes, toutes au même format. Toucher l'une d'elles l'ouvre en grand.
 - En grand : glisser sur le côté pour la faire tourner, vers le haut ou le bas pour la pencher, deux doigts (ou la molette) pour zoomer. La flèche ou le geste « retour » ramène au catalogue.
 
-**La commande**
+**Le mode commande**
 
-- « Ajouter » met la pizza affichée au panier. Le sac, en haut à droite, ouvre le récapitulatif : quantités, retrait ou livraison, nom, adresse, total.
+- « Ajouter » met la pizza au panier. Le sac ouvre le récapitulatif : quantités, mode, coordonnées, total. Le panier est le même dans la roue et le catalogue.
+- Sur place demande le numéro de table, à emporter le nom, la livraison le nom et l'adresse. Chaque mode a son annonce et son suivi, de la commande reçue à la pizza servie, prête ou livrée.
 - L'heure annoncée est toujours celle de la validation plus 30 minutes.
 - C'est un prototype : rien n'est envoyé ni payé. Le panier reste dans le navigateur de l'appareil.
 
@@ -75,14 +80,14 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 | `src/styles/` | les sept univers, un fichier chacun |
 | `src/style.css` | les lettres et le verre |
 | `src/carte.js` | noms, ingrédients, prix et détails |
-| `src/sommaire.js` | l'accueil commun aux trois pages |
+| `src/sommaire.js` | l'accueil commun aux deux pages |
 | `src/catalogue.js`, `src/assiettes.js` | le catalogue, sa vue 3D et les assiettes de chaque style |
-| `src/panier.js` | la commande |
-| `src/boutique.css` | ce que le catalogue et la commande ajoutent aux styles |
+| `src/panier.js` | le mode commande : interrupteur, panier, trois modes, suivi |
+| `src/boutique.css` | ce que le catalogue et le mode commande ajoutent aux styles |
 | `blender/` | fabrication et pose des ingrédients (`recettes.json`, `assemble.py`, `champignons.py`, `spianata.py`) |
-| `scripts/` | contrôles et captures |
+| `scripts/` | `pizza.sh` fabrique une pizza de bout en bout ; contrôles et captures |
 
-Les scripts Blender attendent l'atelier installé dans `/home/user/bl` par `scripts/atelier/installer.sh` du dépôt [pizza-carte](https://github.com/MatNgl/pizza-carte), d'où viennent les pâtes et les ingrédients d'origine.
+**Refaire ou ajouter une pizza** : tout est dans [docs/PIZZAS.md](docs/PIZZAS.md), avec ce qui diffère de [pizza-carte](https://github.com/MatNgl/pizza-carte), d'où viennent les pâtes et les ingrédients d'origine.
 
 ## Contrôles
 
@@ -93,14 +98,14 @@ Ils demandent Playwright avec Chromium, et un serveur sur le port 5191 (`npm run
 | `node scripts/epreuve.cjs lido gauche` | dix glissements (`gauche`, `droite` ou `interrompu`) : pas de patinage, texte accordé à la pizza |
 | `node scripts/parcours.cjs <dossier> lido` | toucher les voisines, agrandir, ranger, console sans erreur |
 | `node scripts/souris.cjs lido` | clic et glissement à la souris sur grand écran |
-| `node scripts/largeurs.cjs lido` | aucun texte coupé ni superposé, de 320 à 1920 px (`lido commande.html` pour la commande) |
+| `node scripts/largeurs.cjs lido` | aucun texte coupé ni superposé, de 320 à 1920 px (`lido commande` avec le mode allumé) |
 | `node scripts/catalogue.cjs <dossier> lido` | même format partout, ouvrir, tourner, pencher, zoomer, revenir, toutes les largeurs |
-| `node scripts/commande.cjs <dossier> lido` | ajouter, totaux, champs oubliés, valider, heure à + 30 min, rechargement, toutes les largeurs |
+| `node scripts/commande.cjs <dossier> lido` | allumer, ajouter depuis les deux pages, totaux, les trois modes, champs oubliés, heure à + 30 min, rechargement, éteindre, toutes les largeurs |
 | `node scripts/contraste.cjs lido 390x673` | contraste des lettres mesuré sur l'image rendue |
 
 ## État du prototype
 
-Vérifié dans un navigateur de test, dans les sept styles : les contrôles ci-dessus passent, avec un contraste d'au moins 4,5:1. Les cinq pizzas occupent environ 59 Mo de mémoire graphique (estimation du moteur).
+Vérifié dans un navigateur de test, dans les sept styles : les contrôles ci-dessus passent, avec un contraste d'au moins 4,5:1. Les huit pizzas occupent environ 79 Mo de mémoire graphique et 16 Mo de téléchargement, chargées de proche en proche (estimation du moteur).
 
 **Pas encore vérifié sur un vrai iPhone** : la fluidité, et la couleur de la bande de l'heure dans Brave.
 

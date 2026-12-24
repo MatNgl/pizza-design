@@ -1,4 +1,4 @@
-// Le catalogue : les cinq pizzas figées, vues de haut, toutes au même format. En toucher une l'ouvre en grand, en 3D, à faire tourner.
+// Le catalogue : les pizzas figées, vues de haut, toutes au même format. En toucher une l'ouvre en grand, en 3D, à faire tourner.
 import './style.css';
 import './boutique.css';
 import { CARTE } from './carte.js';
@@ -7,6 +7,7 @@ import { prixEcrit, listeEcrite } from './texte.js';
 import { peindreHaut } from './haut.js';
 import { assiette } from './assiettes.js';
 import { creerSommaire, teindre, PAGE, IMG } from './sommaire.js';
+import { creerPanier } from './panier.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -18,17 +19,24 @@ const nouveau = (nom, classe, texte = '') => { const e = document.createElement(
 
 creerSommaire(sommaire, (s) => garnir(nouveau('div', 'plat'), s, s.vitrine));
 
+/* ---------- le mode commande ---------- */
+const caisse = $('#caisse'); const panier = creerPanier({ hote: caisse, reduit, derriere: () => [catalogue, detail], changer: (oui) => { document.body.classList.toggle('vente', oui); if (ouverte) { mesurer(); dessiner(); } } });
+document.body.classList.toggle('vente', panier.actif);
+const depuisPlat = (plat) => () => { const b = plat.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }; };
+const habillerCaisse = (id) => { caisse.dataset.style = style.id; teindre(caisse, style, id); caisse.hidden = false; };
+
 /* ---------- l'étal ---------- */
 let style = null, ouverte = null, dedans = false; // dedans : la vue détaillée a été ouverte depuis l'étal
 function etaler(s) {
   style = s; catalogue.dataset.style = detail.dataset.style = s.id; teindre(catalogue, s, s.vitrine); $('.enseigne').textContent = s.nom;
   etal.replaceChildren(...CARTE.map((r) => {
-    const a = nouveau('a', 'article'); a.href = `#${s.id}/${r.id}`; a.dataset.id = r.id; teindre(a, s, r.id);
+    const a = nouveau('article', 'article'); a.dataset.id = r.id; teindre(a, s, r.id); const lien = nouveau('a', 'lien'); lien.href = `#${s.id}/${r.id}`; lien.setAttribute('aria-label', `${r.nom} : voir en grand`);
     const f = nouveau('div', 'fiche'); f.append(nouveau('h2', 'titre', r.nom), nouveau('p', 'cout chiffre', prixEcrit(r.prix)), nouveau('p', 'avec', listeEcrite(r)));
-    a.append(garnir(nouveau('div', 'plat'), s, r.id), f); return a;
+    const plat = garnir(nouveau('div', 'plat'), s, r.id), rangee = nouveau('div', 'rangee'); f.append(rangee); a.append(plat, f, lien); panier.brancher(rangee, r, depuisPlat(plat)); return a;
   }));
   catalogue.scrollTop = 0;
 }
+let haut = 0; catalogue.addEventListener('scroll', () => { const y = Math.max(0, catalogue.scrollTop); if (Math.abs(y - haut) < 8 && y > 8) return; $('.coin').classList.toggle('efface', y > haut && y > 40 && !ouverte); haut = y; }, { passive: true });
 
 /* ---------- la vue détaillée ---------- */
 let moteur = null, plateau = null, pretMoteur = null, tour = 0;
@@ -72,6 +80,7 @@ async function ouvrir(id, depuis) {
   const moi = ++tour; const r = CARTE.find((x) => x.id === id); ouverte = id; vive = false;
   teindre(detail, style, id); garnir(grand, style, id); $('#detail .titre').textContent = r.nom; $('#detail .cout').textContent = prixEcrit(r.prix); $('#detail .avec').textContent = listeEcrite(r);
   $('#detail dl').replaceChildren(...Object.entries(r.details).map(([k, v]) => { const d = document.createElement('div'); d.append(nouveau('dt', '', k), nouveau('dd', '', v)); return d; }));
+  panier.brancher($('#detail .rangee'), r, depuisPlat(grand)); habillerCaisse(id); caisse.classList.add('grand'); $('.coin').classList.remove('efface');
   detail.hidden = false; detail.classList.remove('vive'); $('#detail .fiche').scrollTop = 0; catalogue.inert = true; mesurer(); peindreHaut(style.haut(id)); document.title = `${r.nom}, ${style.nom}`;
   let pose = Promise.resolve();
   if (!reduit) {
@@ -90,9 +99,9 @@ async function ouvrir(id, depuis) {
   vive = true; dessiner(); detail.classList.add('vive'); reveiller(); // elle se penche et tourne un peu : on comprend qu'on peut la prendre
 }
 function fermer() {
-  tour++; vive = false; const id = ouverte; ouverte = null; detail.hidden = true; catalogue.inert = false; dedans = false;
-  if (style) { peindreHaut(style.haut(style.vitrine)); document.title = style.nom; }
-  const a = id && etal.querySelector(`[data-id=${id}]`); if (a) { a.scrollIntoView({ block: 'nearest' }); a.focus({ preventScroll: true }); }
+  tour++; vive = false; const id = ouverte; ouverte = null; detail.hidden = true; catalogue.inert = false; dedans = false; caisse.classList.remove('grand');
+  if (style) { habillerCaisse(style.vitrine); peindreHaut(style.haut(style.vitrine)); document.title = style.nom; }
+  const a = id && etal.querySelector(`[data-id=${id}]`); if (a) { a.scrollIntoView({ block: 'nearest' }); a.querySelector('a').focus({ preventScroll: true }); }
 }
 
 /* ---------- la prendre en main ---------- */
@@ -114,6 +123,7 @@ const lacher = (e) => { const d = doigts.get(e.pointerId); if (!d) return; doigt
 addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
 scene.addEventListener('wheel', (e) => { e.preventDefault(); if (!vive) return; vue.versZoom = Math.min(ZOOM_MAX, Math.max(1, vue.versZoom * Math.exp(-e.deltaY * 0.0015))); reveiller(); }, { passive: false });
 addEventListener('keydown', (e) => {
+  if (panier.ouvert) return;
   if (!ouverte) { if (e.key === 'Escape' && style) location.hash = ''; return; }
   if (e.key === 'Escape') return revenir(); if (!vive) return;
   if (e.key === 'ArrowLeft') vue.va = -2.4; else if (e.key === 'ArrowRight') vue.va = 2.4; else if (e.key === 'ArrowUp') vue.versPente = Math.min(PENTE_MAX, vue.versPente + 0.2); else if (e.key === 'ArrowDown') vue.versPente = Math.max(0, vue.versPente - 0.2); else return;
@@ -127,8 +137,9 @@ $('.retour').onclick = revenir;
 etal.addEventListener('click', (e) => { if (e.target.closest('a')) dedans = true; });
 async function router() {
   const [s, id] = location.hash.slice(1).split('/'); const voulu = STYLES.find((x) => x.id === s);
-  if (!voulu) { if (ouverte) fermer(); style = null; catalogue.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#000000'); return; }
-  sommaire.hidden = true; catalogue.hidden = false; if (style !== voulu) etaler(voulu);
+  panier.fermer();
+  if (!voulu) { if (ouverte) fermer(); style = null; caisse.hidden = true; catalogue.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#000000'); return; }
+  sommaire.hidden = true; catalogue.hidden = false; if (style !== voulu) { etaler(voulu); habillerCaisse(voulu.vitrine); }
   if (CARTE.some((r) => r.id === id)) return ouvrir(id, dedans ? etal.querySelector(`[data-id=${id}] .plat`) : null);
   if (ouverte) fermer(); else { peindreHaut(voulu.haut(voulu.vitrine)); document.title = voulu.nom; }
 }

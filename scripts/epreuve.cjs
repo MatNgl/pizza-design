@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
   await repos(); const ok = (c, m) => { if (!c) err.push(m); };
   const lire = () => p.evaluate(() => ({ p: __carte.roue.p, t: texte(), n: __carte.CARTE.map((r) => r.nom) }));
   const geste = async (dx, pas, attente) => { const x = dx < 0 ? 320 : 80; await p.mouse.move(x, 250); await p.mouse.down(); for (let i = 1; i <= pas; i++) { await p.mouse.move(x + dx * i / pas, 250); if (attente) await p.waitForTimeout(attente); } await p.mouse.up(); };
-  const verifier = async (attendu, quoi) => { await repos(); const e = await lire(); const nom = e.n[((attendu % 5) + 5) % 5]; ok(Math.abs(e.p - attendu) < 1e-6, `${quoi} : p=${e.p} attendu ${attendu}`); ok(e.t.nom.length === 1 && e.t.nom[0] === nom && e.t.ing.length === 1 && e.t.prix.length === 1, `${quoi} : texte ${JSON.stringify(e.t.nom)} attendu ${nom}`); };
+  const verifier = async (attendu, quoi) => { await repos(); const e = await lire(); const nom = e.n[((attendu % e.n.length) + e.n.length) % e.n.length]; ok(Math.abs(e.p - attendu) < 1e-6, `${quoi} : p=${e.p} attendu ${attendu}`); ok(e.t.nom.length === 1 && e.t.nom[0] === nom && e.t.ing.length === 1 && e.t.prix.length === 1, `${quoi} : texte ${JSON.stringify(e.t.nom)} attendu ${nom}`); };
   let k = 0;
   // 1 pour 1 : la pizza avance d'autant de px que le doigt
   await p.mouse.move(300, 250); await p.mouse.down(); await p.mouse.move(200, 250); const q = await p.evaluate(() => __carte.roue.p * __carte.g.pas); ok(Math.abs(q - 100) < 0.01, `suivi ${q}`);

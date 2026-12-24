@@ -7,9 +7,7 @@ import { creerTexte, listeEcrite, prixEcrit } from './texte.js';
 import { fondre } from './couleur.js';
 import { peindreHaut } from './haut.js';
 import { creerSommaire, PAGE } from './sommaire.js';
-
-// La page « commande » est la même roue, avec un bouton dans la fiche et un panier.
-const vente = PAGE.id === 'commande' ? await import('./panier.js') : null; if (vente) rangee.haut = vente.RANGEE;
+import { creerPanier, RANGEE } from './panier.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -79,7 +77,7 @@ function peindre() {
   for (const k in style.teintes) site.style.setProperty(k, fondre(style.teintes[k](a.id), style.teintes[k](b.id), f));
   mer.style.transform = maree >= 1 ? '' : `translateY(${((1 - maree) * (g.H - g.horizon + 20)).toFixed(1)}px)`;
   texte.poser(entree ? 0 : p, leve); texte.reperer(entree ? 0 : p, doux(leve * 1.4 - 0.4));
-  const ici = CARTE[entree ? 0 : modulo(Math.round(p))]; peindreHaut(style.haut(ici.id)); panier?.suivre(ici);
+  const ici = CARTE[entree ? 0 : modulo(Math.round(p))]; peindreHaut(style.haut(ici.id)); panier.brancher($('.rangee'), ici, auCentre);
 }
 
 /* ---------- horloge : elle s'arrête dès que rien ne bouge ---------- */
@@ -120,7 +118,10 @@ function dire() {
 
 /* ---------- gestes ---------- */
 const disponible = (k) => !moteur || moteur.pretes.has(CARTE[modulo(k)].id);
-const panier = vente?.creerPanier({ site, centre: () => g && { x: g.cx, y: g.cy, r: g.rayon }, reduit });
+// Le mode commande : la même roue, avec un bouton dans la fiche et un panier. La fiche se remesure, la pizza ne bouge pas.
+const servir = (oui) => { rangee.haut = oui ? RANGEE : 0; site.classList.toggle('vente', oui); if (style && g) { mesurer(); peindre(); } };
+const panier = creerPanier({ hote: site, reduit, changer: servir }); servir(panier.actif);
+const auCentre = () => g && { x: g.cx, y: g.cy, r: g.rayon };
 let doigt = null, x0 = 0, parcouru = 0;
 const BORD = 24; // laissé au geste « retour » de l'iPhone
 let lancee = false; // elle roulait quand on l'a touchée : le doigt l'attrape, il ne l'agrandit pas
@@ -156,7 +157,7 @@ site.addEventListener('click', (e) => {
   if (v && v.k !== roue.cible) pas(v.k - roue.cible); else if (lancee) return; else if (zoom.cible) agrandir(false); else if (v) agrandir(true);
 });
 site.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || doigt !== null || !g || !style) return; const v = touchee(e.clientX, e.clientY); site.classList.toggle('voisine', !!v && v.k !== roue.cible); });
-addEventListener('keydown', (e) => { if (panier?.ouvert) return; if (e.key === 'ArrowRight') pas(1); else if (e.key === 'ArrowLeft') pas(-1); else if (e.key === 'Escape' && zoom.cible) agrandir(false); else if (e.key === 'Escape' && style) location.hash = ''; });
+addEventListener('keydown', (e) => { if (panier.ouvert) return; if (e.key === 'ArrowRight') pas(1); else if (e.key === 'ArrowLeft') pas(-1); else if (e.key === 'Escape' && zoom.cible) agrandir(false); else if (e.key === 'Escape' && style) location.hash = ''; });
 $('#avant').onclick = () => pas(-1); $('#apres').onclick = () => pas(1); $('#entiere').onclick = () => agrandir(!zoom.cible);
 // la page ne défile ni ne rebondit ; le bord gauche reste au système
 let bord = false;
@@ -171,7 +172,7 @@ creerSommaire(sommaire);
 let tour = 0;
 async function router() {
   const voulu = STYLES.find((s) => s.id === location.hash.slice(1)); const moi = ++tour;
-  panier?.fermer();
+  panier.fermer();
   if (!voulu) { style = null; pret = false; site.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#000000'); return; }
   pret = false; style = null; sommaire.hidden = true; site.hidden = false; document.body.classList.toggle('attend', true);
   site.dataset.style = voulu.id; document.title = voulu.nom; enseigne.textContent = voulu.nom; peindreHaut(voulu.haut(CARTE[0].id));
@@ -204,9 +205,9 @@ async function preparer() {
     await Promise.all(CARTE.map(async (r) => { const im = new Image(); im.alt = ''; im.src = `${IMG}${r.id}.webp`; fixes.append(im); await im.decode().catch(() => {}); }));
     window.__toutPret = true; return;
   }
-  // les voisines d'abord, puis le reste : les cinq restent en mémoire
+  // les voisines d'abord, puis de proche en proche : toutes restent en mémoire
   (async () => {
-    for (const i of [1, N - 1, 2, 3]) { try { await moteur.charger(CARTE[i]); } catch { setTimeout(() => moteur?.charger(CARTE[i]).catch(() => {}), 3000); } if (style) { peindre(); reveiller(); } }
+    for (const i of [...Array(N).keys()].slice(1).sort((a, b) => Math.min(a, N - a) - Math.min(b, N - b) || a - b)) { try { await moteur.charger(CARTE[i]); } catch { setTimeout(() => moteur?.charger(CARTE[i]).catch(() => {}), 3000); } if (style) { peindre(); reveiller(); } }
     window.__toutPret = true;
   })();
 }

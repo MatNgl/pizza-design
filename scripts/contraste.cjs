@@ -7,7 +7,7 @@ const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 
   await p.evaluate(() => { const c = __carte, m = c.moteur, d = m.dessiner; m.dessiner = () => {}; for (let i = 0; i < 300; i++) c.avancer(1 / 60); m.dessiner = d; });
   await p.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' }); // mesurer l'état posé, pas un fondu en cours
   const brut = async () => (await sharp(await p.screenshot()).removeAlpha().raw().toBuffer()); let pire = [99, ''];
-  const V = [0, 1, 2, 3, 4, 0.3, 1.7, 2.5, 3.3, 4.7, 100, 101, 102, 103, 104, 102.5]; const [part, sur] = (process.argv[4] || '0/1').split('/').map(Number); // en parts, à lancer ensemble
+  const V = [0, 1, 2, 3, 4, 5, 6, 7, 0.3, 1.7, 2.5, 3.3, 4.5, 5.4, 6.5, 7.6, 100, 101, 102, 103, 104, 105, 106, 107]; const [part, sur] = (process.argv[4] || '0/1').split('/').map(Number); // en parts, à lancer ensemble
   for (const v of V.filter((_, i) => i % sur === part)) {
     if (v >= 100 && W / H > 1.15) break;
     await p.evaluate((v) => { const c = __carte; const z = v >= 100 ? 1 : 0; c.zoom.z = c.zoom.cible = z; c.cadrer(); c.roue.p = c.roue.cible = v - 100 * z; c.peindre(); }, v); const A = await brut();

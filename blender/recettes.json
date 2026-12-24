@@ -1,7 +1,44 @@
 [
- {"id":"margherita","base":"margherita","seed":4,"ing":[{"id":"basilic","model":"basil"}]},
- {"id":"quattro","base":"bianco","seed":4,"ing":[{"id":"gorgonzola","model":"gorgonzola"},{"id":"chevre","model":"goat_cheese"},{"id":"parmesan","model":"parmesan"}]},
- {"id":"regina","base":"rosso","seed":12,"ing":[{"id":"jambon","model":"ham"},{"id":"champignon","model":"mushroom"},{"id":"olive","model":"olive"}]},
- {"id":"parma","base":"margherita","seed":4,"ing":[{"id":"prosciutto","model":"prosciutto"},{"id":"cerise","model":"cherry_tomato"},{"id":"parmesan","model":"parmesan"},{"id":"roquette","model":"arugula"}]},
- {"id":"diavola","base":"rosso","seed":16,"sans":["salami_f"],"ing":[{"id":"spianata","model":"salami"},{"id":"olive","model":"olive"},{"id":"piment","model":"chili"},{"id":"basilic","model":"basil"}]}
+ {"id": "margherita", "base": "margherita", "seed": 4, "ing": [
+   {"id": "basilic", "model": "basil", "pose": [10, 0.66, 0.55, 1.12, 0, 0.22]}
+ ]},
+ {"id": "quattro", "base": "bianco", "seed": 4, "ing": [
+   {"id": "gorgonzola", "model": "gorgonzola", "pose": [11, 0.68, 0.85, 1.25, 0.008, 0.04]},
+   {"id": "chevre", "model": "goat_cheese", "pose": [4, 0.56, 0.74, 0.92, 0.012, 0.02]},
+   {"id": "parmesan", "model": "parmesan", "pose": [16, 0.68, 0.62, 0.95, 0.004, 0.02], "variantes": "shred"}
+ ]},
+ {"id": "regina", "base": "rosso", "seed": 12, "ing": [
+   {"id": "jambon", "model": "ham", "pose": [7, 0.52, 0.82, 1.0, 0.01, 0.03]},
+   {"id": "champignon", "model": "mushroom", "pose": [20, 0.58, 0.66, 0.98, 0.005, 0.06]},
+   {"id": "olive", "model": "olive", "pose": [11, 0.74, 0.9, 1.1, 0.006, 0.2], "variantes": "whole"}
+ ]},
+ {"id": "parma", "base": "margherita", "seed": 4, "ing": [
+   {"id": "prosciutto", "model": "prosciutto", "pose": [6, 0.5, 0.82, 1.0, 0.01, 0.04]},
+   {"id": "cerise", "model": "cherry_tomato", "pose": [9, 0.68, 0.85, 1.05, 0.012, 0.1]},
+   {"id": "parmesan", "model": "parmesan", "pose": [9, 0.64, 0.4, 0.64, 0.002, 0.04]},
+   {"id": "roquette", "model": "arugula", "pose": [20, 0.62, 0.55, 0.92, 0.002, 0.1]}
+ ]},
+ {"id": "diavola", "base": "rosso", "seed": 16, "sans": ["salami_f"], "ing": [
+   {"id": "spianata", "model": "salami", "pose": [15, 0.68, 0.94, 1.06, 0.008, 0.05]},
+   {"id": "olive", "model": "olive", "pose": [9, 0.7, 0.85, 1.0, 0.01, 0.3], "variantes": "whole"},
+   {"id": "piment", "model": "chili", "pose": [11, 0.68, 0.8, 1.05, 0.003, 0.12], "variantes": "whole"},
+   {"id": "basilic", "model": "basil", "pose": [6, 0.62, 0.75, 1.05, 0, 0.22], "variantes": "roast"}
+ ]},
+ {"id": "ortolana", "base": "rosso", "seed": 17, "ing": [
+   {"id": "aubergine", "model": "eggplant", "pose": [5, 0.58, 0.80, 1.02, 0.006, 0.08]},
+   {"id": "courgette", "model": "zucchini", "pose": [8, 0.66, 0.76, 1.06, 0.006, 0.1]},
+   {"id": "poivron", "model": "pepper", "pose": [9, 0.64, 0.85, 1.15, 0.004, 0.2]},
+   {"id": "cerise", "model": "cherry_tomato", "pose": [7, 0.68, 0.80, 1.05, 0.012, 0.12]}
+ ]},
+ {"id": "tartufo", "base": "bianco", "seed": 3, "ing": [
+   {"id": "champignon", "model": "mushroom", "pose": [18, 0.64, 0.8, 1.1, 0.005, 0.05]},
+   {"id": "truffe", "model": "truffle", "pose": [15, 0.66, 0.8, 1.15, 0.002, 0.03]},
+   {"id": "parmesan", "model": "parmesan", "pose": [8, 0.62, 0.62, 0.95, 0.002, 0.04]}
+ ]},
+ {"id": "tonno", "base": "rosso", "seed": 5, "ing": [
+   {"id": "thon", "model": "tuna", "pose": [40, 0.7, 0.36, 0.84, 0.014, 0.08]},
+   {"id": "oignon", "model": "red_onion", "pose": [9, 0.68, 0.75, 1.1, 0.006, 0.1]},
+   {"id": "olive", "model": "olive", "pose": [9, 0.72, 0.85, 1.0, 0.006, 0.12], "variantes": "whole"},
+   {"id": "capre", "model": "caper", "pose": [18, 0.7, 0.85, 1.15, 0.006, 0.4]}
+ ]}
 ]

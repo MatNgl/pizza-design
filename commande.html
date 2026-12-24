@@ -1,33 +1,15 @@
 <!doctype html>
-<html lang="fr" data-page="commande">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>La commande, sept styles</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="La carte où les pizzas roulent, avec panier, retrait ou livraison.">
-<meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="./icone.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icone-180.png">
-<style>html,body{background:#000}</style>
+<title>La commande</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Ancienne page : la commande est maintenant un mode de la roue et du catalogue. On l'allume et on y va. -->
+<script>
+try { const c = 'pizza-design/commande', e = JSON.parse(localStorage.getItem(c)) || {}; e.actif = true; localStorage.setItem(c, JSON.stringify(e)); } catch (e) { /* navigation privée */ }
+location.replace('./' + location.hash);
+</script>
 </head>
-<body>
-<nav id="sommaire" aria-label="Choisir un style" hidden></nav>
-<div id="site" hidden>
-  <canvas id="ciel" aria-hidden="true"></canvas>
-  <div id="fixes" aria-hidden="true" hidden></div>
-  <main id="mer" aria-roledescription="carrousel" aria-label="La carte">
-    <div class="verre"></div>
-    <div class="eclats" aria-hidden="true"></div>
-    <div class="texte" aria-hidden="true"><div class="noms"></div><div class="garnitures"></div><div class="prix"></div><div class="repere"></div></div>
-    <div class="lecture"><p id="annonce" aria-live="polite"></p><button type="button" id="avant">Pizza précédente</button><button type="button" id="apres">Pizza suivante</button><button type="button" id="entiere">Voir la pizza en entier</button></div>
-    <div class="rangee"></div>
-  </main>
-  <a class="enseigne" href="#" title="Revenir au choix des styles"></a>
-  <button type="button" class="sac" hidden></button>
-  <aside id="comptoir" role="dialog" aria-modal="true" aria-labelledby="titre-comptoir" hidden><div class="voile"></div><section class="defile"></section></aside>
-</div>
-<script type="module" src="./src/main.js"></script>
-</body>
+<body><a href="./">Voir la carte</a></body>
 </html>

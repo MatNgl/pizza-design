@@ -2,8 +2,9 @@
 import { GESTES, fiche, scene } from './commun.js';
 const NAPPE = { // carreaux, toile
   margherita: ['#C8102E', '#FFF6E6'], quattro: ['#D9900B', '#FFF8E4'], regina: ['#B21E4B', '#FFF4EC'], parma: ['#0B7A43', '#F8F7E8'], diavola: ['#8E0F12', '#F9E9D8'],
+  ortolana: ['#5B8C1E', '#FAF8E4'], tartufo: ['#7A4A2A', '#FBF2E4'], tonno: ['#1F5FA8', '#F6F8F8'],
 };
-const ENCRE = { margherita: '#6E0A14', quattro: '#5A2E00', regina: '#6A0F33', parma: '#06422A', diavola: '#560608' };
+const ENCRE = { margherita: '#6E0A14', quattro: '#5A2E00', regina: '#6A0F33', parma: '#06422A', diavola: '#560608', ortolana: '#2A4A08', tartufo: '#46240F', tonno: '#0C2F5E' };
 
 export default {
   id: 'tovaglia', vitrine: 'margherita', nom: 'Tovaglia', police: '400 40px Lobster', haut: () => '#00713a',

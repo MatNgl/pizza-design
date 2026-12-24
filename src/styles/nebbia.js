@@ -1,6 +1,6 @@
 // NEBBIA. La brume : presque rien. Un fond pâle, une ombre longue, un verre cannelé, et des lettres fines qui passent derrière les cannelures.
 import { GESTES, fiche, scene } from './commun.js';
-const AIR = { margherita: ['#F1E3E1', '#C99A97'], quattro: ['#EFEBDA', '#C0B282'], regina: ['#ECE4EE', '#AD9ABB'], parma: ['#E0EBE3', '#8FAF9B'], diavola: ['#E1E5EC', '#8E9AB0'] };
+const AIR = { margherita: ['#F1E3E1', '#C99A97'], quattro: ['#EFEBDA', '#C0B282'], regina: ['#ECE4EE', '#AD9ABB'], parma: ['#E0EBE3', '#8FAF9B'], diavola: ['#E1E5EC', '#8E9AB0'], ortolana: ['#E9EEDC', '#A6B487'], tartufo: ['#EAE4DD', '#AE9D8C'], tonno: ['#DFEAEE', '#8FAEBA'] };
 export default {
   id: 'nebbia', vitrine: 'quattro', nom: 'Nebbia', police: '250 40px Hanken', haut: (id) => AIR[id][0],
   teintes: { '--air': (id) => AIR[id][0], '--fonce': (id) => AIR[id][1] },
