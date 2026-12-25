@@ -8,6 +8,7 @@ import { peindreHaut } from './haut.js';
 import { assiette } from './assiettes.js';
 import { creerSommaire, teindre, PAGE, IMG } from './sommaire.js';
 import { creerPanier } from './panier.js';
+import { creerAtelier } from './atelier.js';
 import { tirer } from './versions.js';
 
 const $ = (s) => document.querySelector(s);
@@ -22,7 +23,7 @@ const nouveau = (nom, classe, texte = '') => { const e = document.createElement(
 creerSommaire(sommaire, (s) => garnir(nouveau('div', 'plat'), s, s.vitrine));
 
 /* ---------- le mode commande ---------- */
-const caisse = $('#caisse'); const panier = creerPanier({ hote: caisse, reduit, derriere: () => [catalogue, detail], changer: (oui) => { document.body.classList.toggle('vente', oui); if (ouverte) { mesurer(); dessiner(); } } });
+const caisse = $('#caisse'); const panier = creerPanier({ hote: caisse, reduit, derriere: () => [catalogue, detail], changer: (oui) => { document.body.classList.toggle('vente', oui); atelier.activer(oui); if (ouverte) { mesurer(); dessiner(); } } });
 document.body.classList.toggle('vente', panier.actif);
 const depuisPlat = (plat) => () => { const b = plat.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }; };
 const habillerCaisse = (id) => { caisse.dataset.style = style.id; teindre(caisse, style, id); caisse.hidden = false; };
@@ -52,11 +53,22 @@ function reveillerMoteur() {
     const [{ creerMoteur }, { creerPlateau }] = await Promise.all([import('./scene/moteur.js'), import('./scene/plateau.js')]);
     const tactile = matchMedia('(pointer: coarse)').matches;
     const m = creerMoteur(canvas, { transparent: true, ombre: tactile ? 1536 : 2048,
-      surPerte() { pannes++; dprMax = 1.5; vive = false; detail.classList.remove('vive'); }, // carte graphique réinitialisée : l'image reprend sa place, le temps de tout relire
+      surPerte() { plateau?.oublier(); pannes++; dprMax = 1.5; vive = false; detail.classList.remove('vive'); }, // carte graphique réinitialisée : l'image reprend sa place, le temps de tout relire
       surRetour() { if (ouverte && pannes < 3) montrer(CARTE.find((x) => x.id === ouverte), ++tour); } }); plateau = creerPlateau(m.scene); return m;
   })().catch((e) => { console.warn('3D indisponible', e); return null; });
   return pretMoteur;
 }
+/* La pizza à la carte : l'atelier dit ce qu'on veut, la 3D suit, le panier compte. */
+const atelier = creerAtelier({ detail,
+  changer: async (choix) => { panier.repeindre($('#detail .rangee')); await recomposer(choix); },
+  ouvrirFermer: (oui) => { panier.repeindre($('#detail .rangee')); mesurer(); $('#detail .fiche').scrollTop = 0; if (oui && vive) { vue.va = 0; vue.versPente = 0.42; vue.versZoom = 1; } dessiner(); reveiller(); } }); // elle se redresse un peu : on voit tous les ingrédients
+async function recomposer(choix, dUnCoup = false) {
+  const p = vive || dUnCoup ? moteur?.pretes.get(ouverte) : null; if (!p) return;
+  try { await p.composer(choix); } catch (e) { console.warn('à la carte', e); return; }
+  if (reduit || dUnCoup) { p.finir(); dessiner(); } else reveiller();
+}
+const composee = { cle: () => atelier.cle(), photo() { // la vraie photo de la pizza telle qu'on l'a composée
+  const p = vive && moteur.pretes.get(ouverte); if (!p) return null; p.finir(); plateau.montrer(false); const image = moteur.photo(ouverte, 176); plateau.montrer(true); dessiner(); return image; } };
 function mesurer() {
   const s = scene.getBoundingClientRect(); const rayon = Math.min(s.width * 0.41, s.height * 0.43);
   g = { L: s.width, H: s.height, cx: s.width / 2, cy: s.height / 2, rayon }; detail.style.setProperty('--d', `${2 * rayon}px`);
@@ -76,7 +88,7 @@ function avancer(dt) {
       if (Math.abs(vue[k] - vue[c]) < 0.0006 && Math.abs(vue[v]) < 0.006) { vue[k] = vue[c]; vue[v] = 0; } else bouge = true;
     }
   }
-  const p = moteur.pretes.get(ouverte); if (p?.herbes(Math.max(-60, Math.min(60, (vue.va - avant) / dt)), dt)) bouge = true;
+  const p = moteur.pretes.get(ouverte); if (p?.herbes(Math.max(-60, Math.min(60, (vue.va - avant) / dt)), dt)) bouge = true; if (p?.bouger(dt)) bouge = true;
   dessiner(); return bouge || doigts.size > 0;
 }
 function boucle(t) { if (!vive) { tourne = false; return; } const dt = dernier ? Math.min(50, t - dernier) / 1000 : 0.0167; dernier = t; if (avancer(Math.max(dt, 0.001))) requestAnimationFrame(boucle); else tourne = false; }
@@ -86,7 +98,7 @@ async function ouvrir(id, depuis) {
   const moi = ++tour; const r = CARTE.find((x) => x.id === id); ouverte = id; vive = false;
   teindre(detail, style, id); garnir(grand, style, id); $('#detail .titre').textContent = r.nom; $('#detail .cout').textContent = prixEcrit(r.prix); $('#detail .avec').textContent = listeEcrite(r);
   $('#detail dl').replaceChildren(...Object.entries(r.details).map(([k, v]) => { const d = document.createElement('div'); d.append(nouveau('dt', '', k), nouveau('dd', '', v)); return d; }));
-  panier.brancher($('#detail .rangee'), r, depuisPlat(grand)); habillerCaisse(id); caisse.classList.add('grand'); $('.coin').classList.remove('efface');
+  atelier.recevoir(r); atelier.activer(panier.actif); panier.brancher($('#detail .rangee'), r, depuisPlat(grand), composee); panier.repeindre($('#detail .rangee')); habillerCaisse(id); caisse.classList.add('grand'); $('.coin').classList.remove('efface');
   detail.hidden = false; detail.classList.remove('vive'); $('#detail .fiche').scrollTop = 0; catalogue.inert = true; mesurer(); peindreHaut(style.haut(id)); document.title = `${r.nom}, ${style.nom}`;
   let pose = Promise.resolve();
   if (!reduit) {
@@ -105,6 +117,7 @@ async function montrer(r, moi, pose = Promise.resolve()) {
   try { await Promise.all([moteur.charger(r), plateau.vetir(assiette(style, id)), pose.catch(() => {})]); } catch (e) { console.warn('3D indisponible', e); return; }
   if (moi !== tour) return;
   vues.splice(0, vues.length, id, ...vues.filter((x) => x !== id).slice(0, 1)); moteur.garder(vues); // les deux dernières vues restent en mémoire
+  await recomposer(atelier.choix, true); if (moi !== tour) return; // telle quelle, ou ce qu'on composait si la carte graphique vient d'être réinitialisée
   moteur.habiller(null, style.lumiere); mesurer();
   const autre = r.version !== r.pose && !reduit; detail.classList.toggle('autre', autre); // l'image montre la référence : si la 3D en montre une autre, l'une se fond dans l'autre avant de bouger
   Object.assign(vue, { angle: r.angle * Math.PI / 180, pente: 0, zoom: 1, va: reduit || autre ? 0 : -1.1, vp: 0, vz: 0, versPente: autre ? 0 : PENTE, versZoom: 1 }); if (reduit) vue.pente = PENTE;
@@ -139,7 +152,7 @@ scene.addEventListener('wheel', (e) => { e.preventDefault(); if (!vive) return; 
 addEventListener('keydown', (e) => {
   if (panier.ouvert) return;
   if (!ouverte) { if (e.key === 'Escape' && style) location.hash = ''; return; }
-  if (e.key === 'Escape') return revenir(); if (!vive) return;
+  if (e.key === 'Escape') return atelier.fermer() || revenir(); if (!vive) return;
   if (e.key === 'ArrowLeft') vue.va = -2.4; else if (e.key === 'ArrowRight') vue.va = 2.4; else if (e.key === 'ArrowUp') vue.versPente = Math.min(PENTE_MAX, vue.versPente + 0.2); else if (e.key === 'ArrowDown') vue.versPente = Math.max(0, vue.versPente - 0.2); else return;
   e.preventDefault(); reveiller();
 });

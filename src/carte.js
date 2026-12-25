@@ -2,7 +2,10 @@
 // Le site n'ajoute que ce qui lui est propre : l'ordre des pizzas, le prix, `angle` (repos, en degrés), `details` (vue détaillée du catalogue)
 // et `ecrits`, la façon de lire les ingrédients. Chaque texte y porte l'identifiant de l'ingrédient dans la banque, ou plusieurs s'il les réunit :
 // la construction échoue si une garniture n'est pas écrite, ou si un texte parle d'un ingrédient qui n'est plus dans la recette (voir vite.config.js).
-import { recettes } from '../aliments.json';
+import { recettes, supplements as banque } from '../aliments.json';
+
+// Les suppléments : leur nom et leur prix, par identifiant de la banque. Quelle pizza en propose, et où ils se posent, vient de la banque (clé « supplements »).
+export const SUPPLEMENTS = { basilic: ['basilic', 1], parmesan: ['parmesan', 1.5], cerise: ['tomates cerises', 1.5], roquette: ['roquette', 1] }; // dans l'ordre où on les propose
 
 export const SITE = [
   { id: 'margherita', prix: 11.5, angle: 0, ecrits: { tomate: 'Sauce tomate', fiordilatte: 'mozzarella fondue', basilic: 'basilic' },
@@ -26,7 +29,10 @@ export const SITE = [
 /** pate, pose et garnitures : les noms des modèles dans public/models. La pose de référence porte le nom de la pizza. */
 export const CARTE = SITE.map(({ id, ecrits, ...propre }) => {
   const { name, base, ing } = recettes[id];
-  return { id, nom: name, pate: base, pose: id, garnitures: [...new Set(ing.filter((i) => i.model).map((i) => i.model))], ingredients: Object.values(ecrits), ...propre };
+  const rang = Object.keys(SUPPLEMENTS), ajouts = [...banque[id] ?? []].sort((a, b) => rang.indexOf(a.id) - rang.indexOf(b.id));
+  // à la carte : ce qu'on peut retirer (posé sur la pizza, pas fondu dans la pâte) et ce qu'on peut ajouter
+  const retirables = ajouts.length ? ing.filter((i) => i.model).map((i) => ({ id: i.id, nom: ecrits[i.id] })) : [], supplements = ajouts.map((i) => ({ id: i.id, model: i.model, nom: SUPPLEMENTS[i.id][0], prix: SUPPLEMENTS[i.id][1] }));
+  return { id, nom: name, retirables, supplements, pate: base, pose: id, garnitures: [...new Set(ing.filter((i) => i.model).map((i) => i.model))], ingredients: Object.values(ecrits), ...propre };
 });
 export const N = CARTE.length;
 export const modulo = (k) => ((k % N) + N) % N;

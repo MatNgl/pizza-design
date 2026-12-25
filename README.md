@@ -54,6 +54,7 @@ Le nom du style marche aussi pour le catalogue, par exemple [catalogue.html#lido
 - « Ajouter » met la pizza au panier. Le sac ouvre le récapitulatif : quantités, mode, coordonnées, total. Le panier est le même dans la roue et le catalogue.
 - Sur place demande le numéro de table, à emporter le nom, la livraison le nom et l'adresse. Chaque mode a son annonce et son suivi, de la commande reçue à la pizza servie, prête ou livrée.
 - L'heure annoncée est toujours celle de la validation plus 30 minutes.
+- **Personnaliser**, dans la vue 3D du catalogue (pour l'instant, la Regina) : on retire ou on ajoute un ingrédient, la pizza change sous les yeux, et le panier garde sa vraie photo avec ce qui a changé (− olives noires, + basilic).
 - C'est un prototype : rien n'est envoyé ni payé. Le panier reste dans le navigateur de l'appareil.
 
 **Partout**
@@ -84,6 +85,7 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 | `src/sommaire.js` | l'accueil commun aux deux pages |
 | `src/catalogue.js`, `src/assiettes.js` | le catalogue, sa vue 3D et les assiettes de chaque style |
 | `src/versions.js` | la disposition de chaque pizza, tirée au hasard et gardée pendant la visite |
+| `src/atelier.js`, `src/choix.js` | « Personnaliser » : retirer ou ajouter un ingrédient, son prix, et la clé sous laquelle le panier le compte |
 | `src/panier.js` | le mode commande : interrupteur, panier, trois modes, suivi |
 | `src/boutique.css` | ce que le catalogue et le mode commande ajoutent aux styles |
 | `public/models`, `public/contact` | copiés de la banque de modèles, ne pas modifier ici |
@@ -105,6 +107,7 @@ Ils demandent Playwright avec Chromium, et un serveur sur le port 5191 (`npm run
 | `node scripts/catalogue.cjs <dossier> lido` | même format partout, ouvrir, tourner, pencher, zoomer, revenir, toutes les largeurs |
 | `node scripts/commande.cjs <dossier> lido` | allumer, ajouter depuis les deux pages, totaux, les trois modes, champs oubliés, heure à + 30 min, rechargement, éteindre, toutes les largeurs |
 | `node scripts/pizzas.cjs tel 1` | chaque pizza en 3D se charge sans erreur ni fichier manquant (`tel` ou `ordi`, version 1 à 6) |
+| `node scripts/perso.cjs lido` | la pizza à la carte : retirer, ajouter, trois au maximum, prix, annuler, vraies photos au panier, rechargement, panne graphique |
 | `node scripts/perte.cjs roue` | la carte graphique est réinitialisée et la mémoire vidée, comme sur iPhone : la photo prend le relais, la 3D revient, rien n'est noir (`roue` ou `catalogue`) |
 | `node scripts/versions.cjs` | une version par visite, la même partout ; images et commande sur la référence |
 | `node scripts/contraste.cjs lido 390x673` | contraste des lettres mesuré sur l'image rendue |

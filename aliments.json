@@ -2,6 +2,7 @@
  "banque": "MatNgl/blender-aliments",
  "dossier": "public",
  "format": "ktx2",
+ "perso": true,
  "dossiers": {
   "textures/contact": "contact"
  },
@@ -271,7 +272,31 @@
    ]
   }
  },
- "version": "2.1.0",
+ "supplements": {
+  "regina": [
+   {
+    "id": "basilic",
+    "label": "Basilic frais",
+    "model": "basil"
+   },
+   {
+    "id": "cerise",
+    "label": "Tomates cerises",
+    "model": "cherry_tomato"
+   },
+   {
+    "id": "parmesan",
+    "label": "Copeaux de parmesan",
+    "model": "parmesan"
+   },
+   {
+    "id": "roquette",
+    "label": "Roquette",
+    "model": "arugula"
+   }
+  ]
+ },
+ "version": "2.9.0",
  "prend": [
   "pizza:margherita",
   "pizza:quattro",
@@ -329,6 +354,20 @@
   "models/toppings/ham.glb": "acdf0ef7",
   "models/toppings/mushroom.glb": "53e86b8e",
   "models/toppings/olive.glb": "6e97d46d",
+  "models/perso/regina.json": "b4a9ee03",
+  "textures/contact/perso/regina.webp": "b658cbaf",
+  "models/perso/regina_2.json": "a5932d92",
+  "textures/contact/perso/regina_2.webp": "95693b6e",
+  "models/perso/regina_3.json": "1c040952",
+  "textures/contact/perso/regina_3.webp": "90805201",
+  "models/perso/regina_4.json": "dccd97e7",
+  "textures/contact/perso/regina_4.webp": "26703cf0",
+  "models/perso/regina_5.json": "65858cde",
+  "textures/contact/perso/regina_5.webp": "4bee5351",
+  "models/perso/regina_6.json": "1320b1d4",
+  "textures/contact/perso/regina_6.webp": "ca12f40f",
+  "models/toppings/cherry_tomato.glb": "ab4192e6",
+  "models/toppings/arugula.glb": "020c3861",
   "models/layouts/parma.json": "48c39461",
   "textures/contact/parma.webp": "a8b5549f",
   "models/layouts/parma_2.json": "545abcab",
@@ -342,8 +381,6 @@
   "models/layouts/parma_6.json": "5a06eb67",
   "textures/contact/parma_6.webp": "1d0560d3",
   "models/toppings/prosciutto.glb": "bf1bf271",
-  "models/toppings/cherry_tomato.glb": "ab4192e6",
-  "models/toppings/arugula.glb": "020c3861",
   "models/layouts/diavola.json": "cd53c19d",
   "textures/contact/diavola.webp": "a09a5cef",
   "models/layouts/diavola_2.json": "d743d997",
@@ -449,6 +486,20 @@
   "models/toppings/ham.glb": "e97a8a9b",
   "models/toppings/mushroom.glb": "35df44ab",
   "models/toppings/olive.glb": "1f8ec7c1",
+  "models/perso/regina.json": "b4a9ee03",
+  "contact/perso/regina.webp": "b658cbaf",
+  "models/perso/regina_2.json": "a5932d92",
+  "contact/perso/regina_2.webp": "95693b6e",
+  "models/perso/regina_3.json": "1c040952",
+  "contact/perso/regina_3.webp": "90805201",
+  "models/perso/regina_4.json": "dccd97e7",
+  "contact/perso/regina_4.webp": "26703cf0",
+  "models/perso/regina_5.json": "65858cde",
+  "contact/perso/regina_5.webp": "4bee5351",
+  "models/perso/regina_6.json": "1320b1d4",
+  "contact/perso/regina_6.webp": "ca12f40f",
+  "models/toppings/cherry_tomato.glb": "459f6471",
+  "models/toppings/arugula.glb": "4105629f",
   "models/layouts/parma.json": "0a097d8b",
   "contact/parma.webp": "a8b5549f",
   "models/layouts/parma_2.json": "ccfda90e",
@@ -462,8 +513,6 @@
   "models/layouts/parma_6.json": "bba74551",
   "contact/parma_6.webp": "1d0560d3",
   "models/toppings/prosciutto.glb": "2e9d8dfd",
-  "models/toppings/cherry_tomato.glb": "459f6471",
-  "models/toppings/arugula.glb": "4105629f",
   "models/layouts/diavola.json": "710ae140",
   "contact/diavola.webp": "a09a5cef",
   "models/layouts/diavola_2.json": "c953bd32",

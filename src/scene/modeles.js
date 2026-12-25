@@ -62,6 +62,13 @@ export function creerModeles(renderer, { plafond = 4096 } = {}) {
     return t;
   });
 
+  /** Pizza à la carte : la place des suppléments, l'assise des pièces quand un ingrédient manque, et l'ombre de chacun. */
+  const perso = (id) => garder(`perso/${id}`, async () => {
+    const im = new Image(); im.src = adresse(`contact/perso/${id}.webp`);
+    const [r] = await Promise.all([fetch(adresse(`models/perso/${id}.json`)), im.decode()]); if (!r.ok) throw new Error(`à la carte ${id} : ${r.status}`);
+    return { ...await r.json(), im };
+  });
+
   /** Mémoire graphique occupée par les textures et la géométrie, en Mo. */
   const poids = async () => {
     let n = 0; const vus = new Set();
@@ -81,11 +88,11 @@ export function creerModeles(renderer, { plafond = 4096 } = {}) {
   /** Rend la mémoire de tout ce qu'aucune des clés gardées ne demande. */
   const trier = (utiles) => {
     for (const [cle, p] of cache) {
-      if (utiles.has(cle) || cle.startsWith('pose/')) continue; cache.delete(cle);
+      if (utiles.has(cle) || cle.startsWith('pose/')) continue; cache.delete(cle); if (cle.startsWith('perso/')) continue;
       p.then((v) => { if (v.isTexture) v.dispose(); else for (const x of v.values()) { x.geometry.dispose(); cartes(x.material).forEach((t) => t.dispose()); x.material.dispose(); } }, () => {});
     }
   };
   /** Panne graphique : rien de ce qui est en mémoire ne doit resservir. On relira les fichiers, en plus petit. */
   const oublier = () => { cache.clear(); plafond = Math.min(plafond, 1024); };
-  return { modele, disposition, contact, poids, trier, oublier };
+  return { modele, disposition, contact, perso, poids, trier, oublier };
 }

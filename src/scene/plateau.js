@@ -10,6 +10,10 @@ export function creerPlateau(scene) {
       const im = new Image(); im.src = adresse; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(im, 0, 0, 1024, 1024);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; dessin.material.map?.dispose(); dessin.material.map = t; dessin.material.needsUpdate = true;
     },
+    /** Panne graphique : l'ancien dessin n'existe plus, il n'y a rien à rendre. */
+    oublier() { dessin.material.map = null; },
+    /** Sans l'assiette, pour une photo. */
+    montrer(oui) { groupe.visible = ombre.visible = oui; },
     tourner(angle) { groupe.rotation.y = angle; },
   };
 }

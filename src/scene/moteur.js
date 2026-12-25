@@ -35,20 +35,22 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048, plafond
   canvas.addEventListener('webglcontextrestored', () => { lumiere.renaitre(); perdu = false; surRetour?.(); });
   const image = () => new Promise((f) => { requestAnimationFrame(f); setTimeout(f, 60); });
 
+  // Envoi des textures et compilation tout de suite : rien ne doit rester à faire pendant un geste. Une texture par image, pour ne pas saccader.
+  const preparer = async (objet) => {
+    const moi = epoque, textures = new Set(), encore = () => { if (moi !== epoque) { objet.removeFromParent(); throw new Error('carte graphique réinitialisée'); } };
+    objet.traverse((o) => { if (o.isMesh) for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap, o.material.aoMap]) if (t && !envoyees.has(t)) textures.add(t); });
+    for (const t of textures) { envoyees.add(t); renderer.initTexture(t); await image(); encore(); }
+    const { visible } = objet; objet.visible = true; const compilee = renderer.compileAsync(objet, camera, scene).catch(() => {}); objet.visible = visible; await compilee; encore();
+  };
   const charger = (recette) => {
     if (perdu) return Promise.reject(new Error('carte graphique réinitialisée'));
     if (!pizzas.has(recette.id)) {
       const moi = epoque, encore = () => { if (moi !== epoque) throw new Error('carte graphique réinitialisée'); };
       const p = Promise.race([rupture, (async () => {
-        const p = await creerPizza(modeles, recette).catch((e) => { // une alternative illisible ne doit pas priver de pizza : on revient à la référence
-          if (!recette.version || recette.version === recette.pose) throw e; recette.version = recette.pose; return creerPizza(modeles, recette);
+        const p = await creerPizza(modeles, recette, preparer).catch((e) => { // une alternative illisible ne doit pas priver de pizza : on revient à la référence
+          if (!recette.version || recette.version === recette.pose) throw e; recette.version = recette.pose; return creerPizza(modeles, recette, preparer);
         });
-        // Envoi des textures et compilation tout de suite : rien ne doit rester à faire pendant un glissement. Une texture par image, pour ne pas saccader.
-        encore(); p.groupe.visible = false; scene.add(p.groupe); const textures = new Set();
-        p.groupe.traverse((o) => { if (o.isMesh) for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap, o.material.aoMap]) if (t && !envoyees.has(t)) textures.add(t); });
-        for (const t of textures) { envoyees.add(t); renderer.initTexture(t); await image(); if (moi !== epoque) p.groupe.removeFromParent(); encore(); }
-        p.groupe.visible = true; const compilee = renderer.compileAsync(p.groupe, camera, scene).catch(() => {}); p.groupe.visible = false; // jamais dessinée avant d'être prête
-        await compilee; if (moi !== epoque) p.groupe.removeFromParent(); encore();
+        encore(); p.groupe.visible = false; scene.add(p.groupe); await preparer(p.groupe);
         pretes.set(recette.id, p);
         return p;
       })()]).catch((e) => { if (pizzas.get(recette.id) === p) pizzas.delete(recette.id); throw e; });
@@ -87,5 +89,11 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048, plafond
     renderer.info.reset();
     renderer.render(scene, camera);
   };
-  return { renderer, scene, camera, lumiere, modeles, charger, garder, get perdu() { return perdu; }, pretes, taille, cadrer, dessiner, habiller };
+  /** Photo d'une pizza vue de dessus, sur fond transparent : une image carrée de `cote` px. L'appelant redessine sa vue juste après, dans la même image. */
+  const photo = (id, cote) => {
+    if (perdu || !pretes.has(id)) return null; const rayon = Math.min(L, H) / 2.16, k = renderer.domElement.width / L, c = document.createElement('canvas'); c.width = c.height = cote;
+    cadrer({ rayon, cx: L / 2, cy: H / 2, pente: 0.001 }); dessiner([{ id, x: 0, angle: 0 }]);
+    const g = c.getContext('2d'), d = 2.12 * rayon; g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, (L / 2 - d / 2) * k, (H / 2 - d / 2) * k, d * k, d * k, 0, 0, cote, cote); return c.toDataURL('image/webp', 0.86);
+  };
+  return { photo, renderer, scene, camera, lumiere, modeles, charger, garder, get perdu() { return perdu; }, pretes, taille, cadrer, dessiner, habiller };
 }

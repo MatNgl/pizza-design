@@ -38,6 +38,12 @@ node scripts/poses.cjs planche.png tonno /tmp/t3 /tmp/t5 /tmp/t8
 
 Le site reconnaît seul les alternatives prises dans la banque : pour la pose `regina`, ce sont `regina_2`, `regina_3`… La 3D en tire une par visite. Les images et la commande montrent toujours la référence. Pour en voir une précise : `?version=1` (la référence), jusqu'à `?version=6`.
 
+## La pizza à la carte
+
+Les pizzas listées dans `supplements` d'`aliments.json` proposent « Personnaliser ». La banque fournit la place des suppléments, l'assise des pièces quand un ingrédient manque et l'ombre de chacun (`models/perso`, `contact/perso`), pour chaque version. Le site donne aux suppléments leur nom et leur prix : `SUPPLEMENTS` dans `src/carte.js`.
+
+Pour en ouvrir une autre : dans la banque, l'ajouter à `PLUS` dans `src/data/recettes.js`, lancer `blender/personnaliser.py` pour ses six versions, puis `prendre.mjs`. Rien à changer dans le site.
+
 ## Ajouter une pizza
 
 1. **Dans la banque** : la recette dans `src/data/pizzas.js` et `blender/recettes.json`, puis la pose, le catalogue et la version.

@@ -1,0 +1,21 @@
+// La pizza à la carte, en une clé : « regina » telle quelle, « regina:-olive+basilic » sans olives et avec du basilic. Le panier compte par clé.
+import { CARTE } from './carte.js';
+
+export const MAX_PLUS = 3;
+/** Une clé lue ; null si elle parle d'une pizza ou d'un ingrédient qui n'existe plus. */
+export function lire(cle) {
+  const [id, reste = ''] = cle.split(':'), r = CARTE.find((x) => x.id === id); if (!r) return null;
+  const mots = reste.match(/[-+][a-z]+/g) ?? [], sans = r.retirables.filter((i) => mots.includes(`-${i.id}`)), plus = r.supplements.filter((i) => mots.includes(`+${i.id}`));
+  return mots.join('') === reste && sans.length + plus.length === mots.length && plus.length <= MAX_PLUS ? { r, sans, plus } : null;
+}
+/** Toujours dans l'ordre de la carte : le même choix donne la même clé, quel que soit l'ordre des touchers. */
+export const ecrire = (r, { sans, plus }) => {
+  const s = r.retirables.filter((i) => sans.has(i.id)).map((i) => `-${i.id}`).join('') + r.supplements.filter((i) => plus.has(i.id)).map((i) => `+${i.id}`).join(''); return s ? `${r.id}:${s}` : r.id;
+};
+export const prixDe = (cle) => { const { r, plus } = lire(cle); return r.prix + plus.reduce((a, i) => a + i.prix, 0); };
+/** Ce qui part et ce qui arrive : − olives noires, + basilic. */
+export const changements = (cle) => { const { sans, plus } = lire(cle); return [...sans.map((i) => `\u2212 ${i.nom}`), ...plus.map((i) => `+ ${i.nom}`)]; };
+/** Le même, à lire à voix haute. */
+export const enToutes = (cle) => { const { r, sans, plus } = lire(cle); return [r.nom, ...sans.map((i) => `sans ${i.nom}`), ...plus.map((i) => `avec ${i.nom}`)].join(', '); };
+/** Les clés dans l'ordre de la carte, chaque pizza telle quelle d'abord. */
+export const ranger = (cles) => cles.sort((a, b) => CARTE.indexOf(lire(a).r) - CARTE.indexOf(lire(b).r) || a.length - b.length || (a < b ? -1 : 1));

@@ -95,6 +95,19 @@
 .retour { position: absolute; left: 12px; top: calc(12px + env(safe-area-inset-top)); width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(var(--page) / .9); color: rgb(var(--texte)); cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / .22); }
 .retour svg, .sac svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---------- la pizza à la carte ---------- */
+.duo { grid-column: 1 / -1; display: flex; gap: 10px; order: 5; } .duo > * { flex: 1 1 0; margin: 0; } .duo .bouton { padding: 0 8px; }
+#detail .duo { --p: calc(16px + env(safe-area-inset-bottom)); position: sticky; bottom: calc(var(--p) * -1); z-index: 1; margin: 0 0 calc(var(--p) * -1); padding: 8px 0 var(--p); background: linear-gradient(rgb(var(--page) / 0), rgb(var(--page)) 9px); } #detail .duo .rangee { margin: 0; } /* toujours sous le pouce, même quand la fiche défile */
+#detail[data-style=lido] .duo { --p: 14px; } .compose .duo #composer { flex-grow: .6; }
+.bouton.vide { background: rgb(var(--page)); color: rgb(var(--texte)); box-shadow: inset 0 0 0 1.5px rgb(var(--texte) / .55); }
+.carte-libre { grid-column: 1 / -1; order: 4; display: grid; gap: 10px; } .carte-libre fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } .carte-libre legend { padding: 0; margin-bottom: 7px; font-size: 15px; font-weight: 650; }
+.puces { display: flex; flex-wrap: wrap; gap: 7px; }
+.puce { height: 42px; padding: 0 11px 0 8px; border: 0; border-radius: min(var(--rond), 21px); background: none; color: rgb(var(--texte)); box-shadow: inset 0 0 0 1.5px rgb(var(--texte) / .55); font-size: 15px; font-weight: 600; line-height: 1; display: flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
+.puce svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; } .puce small { font-size: 14px; font-weight: 500; }
+.puce[aria-pressed=true] { background: rgb(var(--bouton)); color: rgb(var(--sur)); box-shadow: none; } .puce[aria-pressed=true] svg:first-child, .puce[aria-pressed=false] svg + svg { display: none; }
+.puce.retiree span { text-decoration: line-through; } .puce:disabled { opacity: .5; cursor: default; }
+.modifs { list-style: none; margin: 3px 0 7px; padding: 0; font-size: 15px; line-height: 1.32; } .lignes .modifs li { display: block; padding: 0; border: 0; }
+
 @media (min-aspect-ratio: 23/20) {
   #catalogue .article:nth-child(n) { padding-top: max(116px, 19vh); }
   #catalogue .etal { grid-template-columns: repeat(4, 1fr); } #catalogue .article:last-child:nth-child(n) { grid-column: auto; }
@@ -113,6 +126,7 @@
   #detail .fiche .avec { font-size: clamp(17px, 1.4vw, 25px); } #detail dl { order: 4; margin-top: 12px; } #detail dl div { font-size: clamp(15px, 1.1vw, 20px); padding: 9px 0; }
   #detail[data-style=controra] .fiche, #detail[data-style=ruzzola] .fiche { border-left: 3px solid rgb(var(--bouton)); }
   #detail[data-style=lido] .fiche { margin: 24px 24px 24px 0; }
+  #detail .duo, #detail[data-style=lido] .duo { --p: 0px; position: static; background: none; margin-top: 10px; }
   .retour { left: 24px; top: 24px; }
 }
 
