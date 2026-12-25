@@ -11,11 +11,11 @@ const PAGES = [
 export const PAGE = PAGES.find((p) => p.id === (document.documentElement.dataset.page ?? 'roue'));
 export const IMG = `${import.meta.env.BASE_URL}img/`;
 
-/** Pose sur un élément les couleurs d'un style pour une pizza. */
-export function teindre(el, style, id) {
-  for (const k in style.teintes) { const c = style.teintes[k](id); el.style.setProperty(k, fondre(c, c, 0)); }
-  style.tons[id].forEach((c, i) => el.style.setProperty(`--ton${i}`, c));
-  const h = style.haut(id); el.style.setProperty('--ciel', fondre(h, h, 0));
+/** Pose sur un élément les couleurs d'un style pour une pizza, ou entre deux pizzas : t = 0 pour la première, 1 pour l'autre. */
+export function teindre(el, style, id, autre = id, t = 0) {
+  for (const k in style.teintes) el.style.setProperty(k, fondre(style.teintes[k](id), style.teintes[k](autre), t));
+  style.tons[id].forEach((c, i) => { const d = style.tons[autre][i]; el.style.setProperty(`--ton${i}`, t && c[0] === '#' && d?.[0] === '#' ? `rgb(${fondre(c, d, t)})` : c); });
+  el.style.setProperty('--ciel', fondre(style.haut(id), style.haut(autre), t));
 }
 
 export function creerSommaire(racine, vignette = null) {
