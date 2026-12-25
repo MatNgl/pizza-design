@@ -98,6 +98,14 @@
 .retour svg, .sac svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 @media (max-width: 350px) { #detail[data-style] .titre { font-size: calc(26px * var(--t)); } #detail .chiffre { font-size: calc(23px * var(--t)); } #detail[data-style=ruzzola] .titre, #detail[data-style=controra] .titre { font-size: 26px; } } /* un nom long et son prix, sur le plus petit écran */
+/* ---------- la pizza en entier ---------- */
+.poignee { display: none; }
+@media (max-aspect-ratio: 1149/1000) {
+#detail.tirable { overflow: hidden; } #detail.tirable .fiche { position: relative; grid-row: 2; z-index: 1; touch-action: none; } #detail.tirable.long:not(.plein) .fiche { touch-action: pan-y; } #detail.tirable.long:not(.plein) .fiche :is(.poignee, .titre, .cout) { touch-action: none; }
+#detail.tirable .poignee { display: block; position: absolute; left: 50%; top: 0; width: 96px; height: 22px; margin-left: -48px; border: 0; background: none; cursor: grab; scroll-margin-bottom: env(safe-area-inset-bottom); }
+.poignee::before { content: ''; position: absolute; left: 50%; top: 7px; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: rgb(var(--texte) / .34); }
+#detail.plein .scene { position: absolute; inset: 0; } #detail.plein .fiche { overflow: hidden; }
+}
 /* ---------- la pizza à la carte ---------- */
 .duo { grid-column: 1 / -1; display: flex; gap: 10px; order: 5; } .duo > * { flex: 1 1 0; margin: 0; } .duo .bouton { padding: 0 8px; }
 #detail .duo { --p: calc(16px + env(safe-area-inset-bottom)); position: sticky; bottom: calc(var(--p) * -1); z-index: 1; margin: 0 0 calc(var(--p) * -1); padding: 8px 0 var(--p); } .long .duo { background: linear-gradient(rgb(var(--page) / 0), rgb(var(--page)) 9px); } #detail .duo .rangee { margin: 0; } /* toujours sous le pouce, même quand la fiche défile */

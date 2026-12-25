@@ -55,6 +55,7 @@ Le nom du style marche aussi pour le catalogue, par exemple [catalogue.html#lido
 - Sur place demande le numéro de table, à emporter le nom, la livraison le nom et l'adresse. Chaque mode a son annonce et son suivi, de la commande reçue à la pizza servie, prête ou livrée.
 - L'heure annoncée est toujours celle de la validation plus 30 minutes.
 - Dans la vue 3D du catalogue, un glissement vif à gauche ou à droite fait rouler la pizza suivante ; un glissement posé la fait tourner, vers le haut ou le bas il la penche, à deux doigts on zoome.
+- À l'essai en Lido, sur téléphone (`EN_ENTIER` dans `src/catalogue.js`) : toucher la pizza, ou tirer la fiche vers le bas, la montre en entier ; on remonte la fiche pour retrouver les informations.
 - **Personnaliser**, dans la vue 3D du catalogue : quatre suppléments choisis pour chaque pizza, trois au maximum ; on retire ou on ajoute un ingrédient, la pizza change sous les yeux, et le panier garde sa vraie photo avec ce qui a changé (− olives noires, + basilic).
 - C'est un prototype : rien n'est envoyé ni payé. Le panier reste dans le navigateur de l'appareil.
 
@@ -110,6 +111,7 @@ Ils demandent Playwright avec Chromium, et un serveur sur le port 5191 (`npm run
 | `node scripts/pizzas.cjs tel 1` | chaque pizza en 3D se charge sans erreur ni fichier manquant (`tel` ou `ordi`, version 1 à 6) |
 | `node scripts/compositions.cjs parma 3` | une pizza dans une version : chaque ingrédient retiré, chaque supplément ajouté, tout retiré, à toutes les largeurs |
 | `node scripts/glisser.cjs lido` | passer d'une pizza à l'autre dans la vue 3D du catalogue : vite, à moitié, rattrapé, avant que la 3D soit prête, au clavier, sans 3D |
+| `node scripts/plein.cjs lido` | la pizza en entier : tirer la fiche, la remonter, toucher la pizza, changer de pizza dans cette vue |
 | `node scripts/perso.cjs lido` | la pizza à la carte : retirer, ajouter, trois au maximum, prix, annuler, vraies photos au panier, rechargement, panne graphique |
 | `node scripts/perte.cjs roue` | la carte graphique est réinitialisée et la mémoire vidée, comme sur iPhone : la photo prend le relais, la 3D revient, rien n'est noir (`roue` ou `catalogue`) |
 | `node scripts/versions.cjs` | une version par visite, la même partout ; images et commande sur la référence |
