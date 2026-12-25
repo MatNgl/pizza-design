@@ -11,9 +11,10 @@ const banque = {
   name: 'banque',
   buildStart() {
     const { recettes, sorties, supplements = {} } = JSON.parse(readFileSync(ici('aliments.json'))); const mal = [], attendus = new Set(Object.keys(sorties)); // sorties : tout ce que la banque a fourni, alternatives comprises
-    for (const { id, ecrits } of SITE) {
+    for (const { id, ecrits, noms = {} } of SITE) {
       const r = recettes[id]; if (!r) { mal.push(`${id} n'a pas de recette dans aliments.json`); continue; }
       for (const f of [`models/base/${r.base}.glb`, `models/layouts/${id}.json`, `contact/${id}.webp`, ...r.ing.filter((i) => i.model).map((i) => `models/toppings/${i.model}.glb`), `img/${id}.webp`, `img/ronde-${id}.webp`]) attendus.add(f);
+      if (supplements[id]) for (const i of r.ing) if (i.model && !noms[i.id] && !ecrits[i.id]) mal.push(`${id} : « ${i.label} » n'a pas de nom à lui dans src/carte.js (noms.${i.id})`);
       const dits = Object.keys(ecrits).flatMap((k) => k.split(' '));
       for (const i of r.ing) if (i.model && !dits.includes(i.id)) mal.push(`${id} : « ${i.label} » est sur la pizza mais pas écrit dans src/carte.js (ecrits.${i.id})`);
       for (const k of dits) if (!r.ing.some((i) => i.id === k)) mal.push(`${id} : src/carte.js écrit « ${k} », absent de la recette`);

@@ -273,6 +273,50 @@
   }
  },
  "supplements": {
+  "margherita": [
+   {
+    "id": "spianata",
+    "label": "Spianata piquante",
+    "model": "salami"
+   },
+   {
+    "id": "champignon",
+    "label": "Champignons de Paris",
+    "model": "mushroom"
+   },
+   {
+    "id": "olive",
+    "label": "Olives noires",
+    "model": "olive"
+   },
+   {
+    "id": "roquette",
+    "label": "Roquette",
+    "model": "arugula"
+   }
+  ],
+  "quattro": [
+   {
+    "id": "spianata",
+    "label": "Spianata piquante",
+    "model": "salami"
+   },
+   {
+    "id": "champignon",
+    "label": "Champignons de Paris",
+    "model": "mushroom"
+   },
+   {
+    "id": "cerise",
+    "label": "Tomates cerises",
+    "model": "cherry_tomato"
+   },
+   {
+    "id": "roquette",
+    "label": "Roquette",
+    "model": "arugula"
+   }
+  ],
   "regina": [
    {
     "id": "basilic",
@@ -294,9 +338,119 @@
     "label": "Roquette",
     "model": "arugula"
    }
+  ],
+  "parma": [
+   {
+    "id": "gorgonzola",
+    "label": "Gorgonzola",
+    "model": "gorgonzola"
+   },
+   {
+    "id": "champignon",
+    "label": "Champignons de Paris",
+    "model": "mushroom"
+   },
+   {
+    "id": "olive",
+    "label": "Olives noires",
+    "model": "olive"
+   },
+   {
+    "id": "basilic",
+    "label": "Basilic frais",
+    "model": "basil"
+   }
+  ],
+  "diavola": [
+   {
+    "id": "gorgonzola",
+    "label": "Gorgonzola",
+    "model": "gorgonzola"
+   },
+   {
+    "id": "champignon",
+    "label": "Champignons de Paris",
+    "model": "mushroom"
+   },
+   {
+    "id": "poivron",
+    "label": "Poivrons rôtis",
+    "model": "pepper"
+   },
+   {
+    "id": "oignon",
+    "label": "Oignon rouge",
+    "model": "red_onion"
+   }
+  ],
+  "ortolana": [
+   {
+    "id": "parmesan",
+    "label": "Copeaux de parmesan",
+    "model": "parmesan"
+   },
+   {
+    "id": "olive",
+    "label": "Olives noires",
+    "model": "olive"
+   },
+   {
+    "id": "oignon",
+    "label": "Oignon rouge",
+    "model": "red_onion"
+   },
+   {
+    "id": "basilic",
+    "label": "Basilic frais",
+    "model": "basil"
+   }
+  ],
+  "tartufo": [
+   {
+    "id": "gorgonzola",
+    "label": "Gorgonzola",
+    "model": "gorgonzola"
+   },
+   {
+    "id": "oignon",
+    "label": "Oignon rouge",
+    "model": "red_onion"
+   },
+   {
+    "id": "basilic",
+    "label": "Basilic frais",
+    "model": "basil"
+   },
+   {
+    "id": "roquette",
+    "label": "Roquette",
+    "model": "arugula"
+   }
+  ],
+  "tonno": [
+   {
+    "id": "cerise",
+    "label": "Tomates cerises",
+    "model": "cherry_tomato"
+   },
+   {
+    "id": "piment",
+    "label": "Piment rouge rôti",
+    "model": "chili"
+   },
+   {
+    "id": "basilic",
+    "label": "Basilic frais",
+    "model": "basil"
+   },
+   {
+    "id": "roquette",
+    "label": "Roquette",
+    "model": "arugula"
+   }
   ]
  },
- "version": "2.9.0",
+ "version": "2.10.0",
  "prend": [
   "pizza:margherita",
   "pizza:quattro",
@@ -322,6 +476,22 @@
   "textures/contact/margherita_6.webp": "e895bdca",
   "models/base/margherita.glb": "ff2881e5",
   "models/toppings/basil.glb": "183ba8a1",
+  "models/perso/margherita.json": "cd6bf40f",
+  "textures/contact/perso/margherita.webp": "697a13e1",
+  "models/perso/margherita_2.json": "993f7f00",
+  "textures/contact/perso/margherita_2.webp": "25cd7315",
+  "models/perso/margherita_3.json": "381fbfea",
+  "textures/contact/perso/margherita_3.webp": "0dba3774",
+  "models/perso/margherita_4.json": "ee8caac9",
+  "textures/contact/perso/margherita_4.webp": "33c5d897",
+  "models/perso/margherita_5.json": "21ce66d2",
+  "textures/contact/perso/margherita_5.webp": "8051c1f0",
+  "models/perso/margherita_6.json": "a1b31b09",
+  "textures/contact/perso/margherita_6.webp": "8e260db2",
+  "models/toppings/salami.glb": "cf6afe5e",
+  "models/toppings/mushroom.glb": "53e86b8e",
+  "models/toppings/olive.glb": "6e97d46d",
+  "models/toppings/arugula.glb": "020c3861",
   "models/layouts/quattro.json": "4b303daa",
   "textures/contact/quattro.webp": "1d033c4c",
   "models/layouts/quattro_2.json": "de4d87a4",
@@ -338,6 +508,19 @@
   "models/toppings/gorgonzola.glb": "7f0eb675",
   "models/toppings/goat_cheese.glb": "9e7a444f",
   "models/toppings/parmesan.glb": "a80c74f0",
+  "models/perso/quattro.json": "4c055b98",
+  "textures/contact/perso/quattro.webp": "83611649",
+  "models/perso/quattro_2.json": "1e718579",
+  "textures/contact/perso/quattro_2.webp": "4c892e6a",
+  "models/perso/quattro_3.json": "9a893280",
+  "textures/contact/perso/quattro_3.webp": "d2de72b5",
+  "models/perso/quattro_4.json": "0c552e79",
+  "textures/contact/perso/quattro_4.webp": "a12d2a34",
+  "models/perso/quattro_5.json": "a5239e9e",
+  "textures/contact/perso/quattro_5.webp": "2e5ea537",
+  "models/perso/quattro_6.json": "dc177744",
+  "textures/contact/perso/quattro_6.webp": "9686712f",
+  "models/toppings/cherry_tomato.glb": "ab4192e6",
   "models/layouts/regina.json": "73a93516",
   "textures/contact/regina.webp": "11747bbf",
   "models/layouts/regina_2.json": "1de91202",
@@ -352,8 +535,6 @@
   "textures/contact/regina_6.webp": "a58a5d6c",
   "models/base/rosso.glb": "c9dc7a1a",
   "models/toppings/ham.glb": "acdf0ef7",
-  "models/toppings/mushroom.glb": "53e86b8e",
-  "models/toppings/olive.glb": "6e97d46d",
   "models/perso/regina.json": "b4a9ee03",
   "textures/contact/perso/regina.webp": "b658cbaf",
   "models/perso/regina_2.json": "a5932d92",
@@ -366,8 +547,6 @@
   "textures/contact/perso/regina_5.webp": "4bee5351",
   "models/perso/regina_6.json": "1320b1d4",
   "textures/contact/perso/regina_6.webp": "ca12f40f",
-  "models/toppings/cherry_tomato.glb": "ab4192e6",
-  "models/toppings/arugula.glb": "020c3861",
   "models/layouts/parma.json": "48c39461",
   "textures/contact/parma.webp": "a8b5549f",
   "models/layouts/parma_2.json": "545abcab",
@@ -381,6 +560,18 @@
   "models/layouts/parma_6.json": "5a06eb67",
   "textures/contact/parma_6.webp": "1d0560d3",
   "models/toppings/prosciutto.glb": "bf1bf271",
+  "models/perso/parma.json": "55b41686",
+  "textures/contact/perso/parma.webp": "2cebbd15",
+  "models/perso/parma_2.json": "393da2df",
+  "textures/contact/perso/parma_2.webp": "d8127fc0",
+  "models/perso/parma_3.json": "df2ede9f",
+  "textures/contact/perso/parma_3.webp": "8b7abe58",
+  "models/perso/parma_4.json": "39245fa7",
+  "textures/contact/perso/parma_4.webp": "7a825cac",
+  "models/perso/parma_5.json": "ce2f6fd9",
+  "textures/contact/perso/parma_5.webp": "ab7cd4f7",
+  "models/perso/parma_6.json": "973fd03a",
+  "textures/contact/perso/parma_6.webp": "04a963ce",
   "models/layouts/diavola.json": "cd53c19d",
   "textures/contact/diavola.webp": "a09a5cef",
   "models/layouts/diavola_2.json": "d743d997",
@@ -393,8 +584,21 @@
   "textures/contact/diavola_5.webp": "846f16d7",
   "models/layouts/diavola_6.json": "cd4dbc52",
   "textures/contact/diavola_6.webp": "7b66dcd7",
-  "models/toppings/salami.glb": "cf6afe5e",
   "models/toppings/chili.glb": "f37b0c42",
+  "models/perso/diavola.json": "c41b082f",
+  "textures/contact/perso/diavola.webp": "fb07c63d",
+  "models/perso/diavola_2.json": "ad85c9cf",
+  "textures/contact/perso/diavola_2.webp": "cf80bbb9",
+  "models/perso/diavola_3.json": "7a24ef35",
+  "textures/contact/perso/diavola_3.webp": "5d78f995",
+  "models/perso/diavola_4.json": "1e6410c4",
+  "textures/contact/perso/diavola_4.webp": "423565cd",
+  "models/perso/diavola_5.json": "4a6db8cc",
+  "textures/contact/perso/diavola_5.webp": "24cc239c",
+  "models/perso/diavola_6.json": "53fa73d0",
+  "textures/contact/perso/diavola_6.webp": "400771d6",
+  "models/toppings/pepper.glb": "997eb991",
+  "models/toppings/red_onion.glb": "b59dedc0",
   "models/layouts/ortolana.json": "8a5d9955",
   "textures/contact/ortolana.webp": "ccd2b852",
   "models/layouts/ortolana_2.json": "20b996ab",
@@ -409,7 +613,18 @@
   "textures/contact/ortolana_6.webp": "32626140",
   "models/toppings/zucchini.glb": "4c499922",
   "models/toppings/eggplant.glb": "ba8bbc7b",
-  "models/toppings/pepper.glb": "997eb991",
+  "models/perso/ortolana.json": "cdaa34bf",
+  "textures/contact/perso/ortolana.webp": "88614690",
+  "models/perso/ortolana_2.json": "af24e8e6",
+  "textures/contact/perso/ortolana_2.webp": "e0b2abb0",
+  "models/perso/ortolana_3.json": "e8fe1313",
+  "textures/contact/perso/ortolana_3.webp": "40cfb063",
+  "models/perso/ortolana_4.json": "784783e3",
+  "textures/contact/perso/ortolana_4.webp": "045d635a",
+  "models/perso/ortolana_5.json": "dcb3b6d3",
+  "textures/contact/perso/ortolana_5.webp": "f4b526e9",
+  "models/perso/ortolana_6.json": "bbd7d525",
+  "textures/contact/perso/ortolana_6.webp": "d07666d4",
   "models/layouts/tartufo.json": "49affc69",
   "textures/contact/tartufo.webp": "6ee26bb9",
   "models/layouts/tartufo_2.json": "34d7e50a",
@@ -423,6 +638,18 @@
   "models/layouts/tartufo_6.json": "47f77b69",
   "textures/contact/tartufo_6.webp": "77996432",
   "models/toppings/truffle.glb": "ed12e8d3",
+  "models/perso/tartufo.json": "cd0210f6",
+  "textures/contact/perso/tartufo.webp": "8f434a63",
+  "models/perso/tartufo_2.json": "1a047141",
+  "textures/contact/perso/tartufo_2.webp": "2f9ab1ed",
+  "models/perso/tartufo_3.json": "a3fb679a",
+  "textures/contact/perso/tartufo_3.webp": "013ddc03",
+  "models/perso/tartufo_4.json": "4d74f212",
+  "textures/contact/perso/tartufo_4.webp": "ed68ac05",
+  "models/perso/tartufo_5.json": "8750cccb",
+  "textures/contact/perso/tartufo_5.webp": "6f2535dd",
+  "models/perso/tartufo_6.json": "a03eb659",
+  "textures/contact/perso/tartufo_6.webp": "f638cd5e",
   "models/layouts/tonno.json": "b8444dda",
   "textures/contact/tonno.webp": "47585e83",
   "models/layouts/tonno_2.json": "b773c1c2",
@@ -436,8 +663,19 @@
   "models/layouts/tonno_6.json": "ef25d722",
   "textures/contact/tonno_6.webp": "1f1636d8",
   "models/toppings/tuna.glb": "4eb34c8e",
-  "models/toppings/red_onion.glb": "b59dedc0",
-  "models/toppings/caper.glb": "5b501fec"
+  "models/toppings/caper.glb": "5b501fec",
+  "models/perso/tonno.json": "17993f38",
+  "textures/contact/perso/tonno.webp": "e7f62d37",
+  "models/perso/tonno_2.json": "3ec8ffca",
+  "textures/contact/perso/tonno_2.webp": "9681ab05",
+  "models/perso/tonno_3.json": "aa4e5c73",
+  "textures/contact/perso/tonno_3.webp": "2ebc4a24",
+  "models/perso/tonno_4.json": "19458712",
+  "textures/contact/perso/tonno_4.webp": "2bbef765",
+  "models/perso/tonno_5.json": "5f37a7f3",
+  "textures/contact/perso/tonno_5.webp": "c4342e03",
+  "models/perso/tonno_6.json": "dfe4ba05",
+  "textures/contact/perso/tonno_6.webp": "4c87418e"
  },
  "sorties": {
   "models/layouts/margherita.json": "5e865810",
@@ -454,6 +692,22 @@
   "contact/margherita_6.webp": "e895bdca",
   "models/base/margherita.glb": "3f488963",
   "models/toppings/basil.glb": "69715e74",
+  "models/perso/margherita.json": "cd6bf40f",
+  "contact/perso/margherita.webp": "697a13e1",
+  "models/perso/margherita_2.json": "993f7f00",
+  "contact/perso/margherita_2.webp": "25cd7315",
+  "models/perso/margherita_3.json": "381fbfea",
+  "contact/perso/margherita_3.webp": "0dba3774",
+  "models/perso/margherita_4.json": "ee8caac9",
+  "contact/perso/margherita_4.webp": "33c5d897",
+  "models/perso/margherita_5.json": "21ce66d2",
+  "contact/perso/margherita_5.webp": "8051c1f0",
+  "models/perso/margherita_6.json": "a1b31b09",
+  "contact/perso/margherita_6.webp": "8e260db2",
+  "models/toppings/salami.glb": "91381f71",
+  "models/toppings/mushroom.glb": "35df44ab",
+  "models/toppings/olive.glb": "1f8ec7c1",
+  "models/toppings/arugula.glb": "4105629f",
   "models/layouts/quattro.json": "52ccff46",
   "contact/quattro.webp": "1d033c4c",
   "models/layouts/quattro_2.json": "57ca2cf3",
@@ -470,6 +724,19 @@
   "models/toppings/gorgonzola.glb": "ea68cea9",
   "models/toppings/goat_cheese.glb": "d793e47d",
   "models/toppings/parmesan.glb": "09e081aa",
+  "models/perso/quattro.json": "4c055b98",
+  "contact/perso/quattro.webp": "83611649",
+  "models/perso/quattro_2.json": "1e718579",
+  "contact/perso/quattro_2.webp": "4c892e6a",
+  "models/perso/quattro_3.json": "9a893280",
+  "contact/perso/quattro_3.webp": "d2de72b5",
+  "models/perso/quattro_4.json": "0c552e79",
+  "contact/perso/quattro_4.webp": "a12d2a34",
+  "models/perso/quattro_5.json": "a5239e9e",
+  "contact/perso/quattro_5.webp": "2e5ea537",
+  "models/perso/quattro_6.json": "dc177744",
+  "contact/perso/quattro_6.webp": "9686712f",
+  "models/toppings/cherry_tomato.glb": "459f6471",
   "models/layouts/regina.json": "b033945d",
   "contact/regina.webp": "11747bbf",
   "models/layouts/regina_2.json": "9b64e9fd",
@@ -484,8 +751,6 @@
   "contact/regina_6.webp": "a58a5d6c",
   "models/base/rosso.glb": "e740563d",
   "models/toppings/ham.glb": "e97a8a9b",
-  "models/toppings/mushroom.glb": "35df44ab",
-  "models/toppings/olive.glb": "1f8ec7c1",
   "models/perso/regina.json": "b4a9ee03",
   "contact/perso/regina.webp": "b658cbaf",
   "models/perso/regina_2.json": "a5932d92",
@@ -498,8 +763,6 @@
   "contact/perso/regina_5.webp": "4bee5351",
   "models/perso/regina_6.json": "1320b1d4",
   "contact/perso/regina_6.webp": "ca12f40f",
-  "models/toppings/cherry_tomato.glb": "459f6471",
-  "models/toppings/arugula.glb": "4105629f",
   "models/layouts/parma.json": "0a097d8b",
   "contact/parma.webp": "a8b5549f",
   "models/layouts/parma_2.json": "ccfda90e",
@@ -513,6 +776,18 @@
   "models/layouts/parma_6.json": "bba74551",
   "contact/parma_6.webp": "1d0560d3",
   "models/toppings/prosciutto.glb": "2e9d8dfd",
+  "models/perso/parma.json": "55b41686",
+  "contact/perso/parma.webp": "2cebbd15",
+  "models/perso/parma_2.json": "393da2df",
+  "contact/perso/parma_2.webp": "d8127fc0",
+  "models/perso/parma_3.json": "df2ede9f",
+  "contact/perso/parma_3.webp": "8b7abe58",
+  "models/perso/parma_4.json": "39245fa7",
+  "contact/perso/parma_4.webp": "7a825cac",
+  "models/perso/parma_5.json": "ce2f6fd9",
+  "contact/perso/parma_5.webp": "ab7cd4f7",
+  "models/perso/parma_6.json": "973fd03a",
+  "contact/perso/parma_6.webp": "04a963ce",
   "models/layouts/diavola.json": "710ae140",
   "contact/diavola.webp": "a09a5cef",
   "models/layouts/diavola_2.json": "c953bd32",
@@ -525,8 +800,21 @@
   "contact/diavola_5.webp": "846f16d7",
   "models/layouts/diavola_6.json": "6912c13c",
   "contact/diavola_6.webp": "7b66dcd7",
-  "models/toppings/salami.glb": "91381f71",
   "models/toppings/chili.glb": "1b15d886",
+  "models/perso/diavola.json": "c41b082f",
+  "contact/perso/diavola.webp": "fb07c63d",
+  "models/perso/diavola_2.json": "ad85c9cf",
+  "contact/perso/diavola_2.webp": "cf80bbb9",
+  "models/perso/diavola_3.json": "7a24ef35",
+  "contact/perso/diavola_3.webp": "5d78f995",
+  "models/perso/diavola_4.json": "1e6410c4",
+  "contact/perso/diavola_4.webp": "423565cd",
+  "models/perso/diavola_5.json": "4a6db8cc",
+  "contact/perso/diavola_5.webp": "24cc239c",
+  "models/perso/diavola_6.json": "53fa73d0",
+  "contact/perso/diavola_6.webp": "400771d6",
+  "models/toppings/pepper.glb": "db572394",
+  "models/toppings/red_onion.glb": "5f27bb84",
   "models/layouts/ortolana.json": "85cca05f",
   "contact/ortolana.webp": "ccd2b852",
   "models/layouts/ortolana_2.json": "3088958a",
@@ -541,7 +829,18 @@
   "contact/ortolana_6.webp": "32626140",
   "models/toppings/zucchini.glb": "21aaa97e",
   "models/toppings/eggplant.glb": "53bee8f5",
-  "models/toppings/pepper.glb": "db572394",
+  "models/perso/ortolana.json": "cdaa34bf",
+  "contact/perso/ortolana.webp": "88614690",
+  "models/perso/ortolana_2.json": "af24e8e6",
+  "contact/perso/ortolana_2.webp": "e0b2abb0",
+  "models/perso/ortolana_3.json": "e8fe1313",
+  "contact/perso/ortolana_3.webp": "40cfb063",
+  "models/perso/ortolana_4.json": "784783e3",
+  "contact/perso/ortolana_4.webp": "045d635a",
+  "models/perso/ortolana_5.json": "dcb3b6d3",
+  "contact/perso/ortolana_5.webp": "f4b526e9",
+  "models/perso/ortolana_6.json": "bbd7d525",
+  "contact/perso/ortolana_6.webp": "d07666d4",
   "models/layouts/tartufo.json": "37b20300",
   "contact/tartufo.webp": "6ee26bb9",
   "models/layouts/tartufo_2.json": "7f64a78e",
@@ -555,6 +854,18 @@
   "models/layouts/tartufo_6.json": "79bde7d0",
   "contact/tartufo_6.webp": "77996432",
   "models/toppings/truffle.glb": "45714206",
+  "models/perso/tartufo.json": "cd0210f6",
+  "contact/perso/tartufo.webp": "8f434a63",
+  "models/perso/tartufo_2.json": "1a047141",
+  "contact/perso/tartufo_2.webp": "2f9ab1ed",
+  "models/perso/tartufo_3.json": "a3fb679a",
+  "contact/perso/tartufo_3.webp": "013ddc03",
+  "models/perso/tartufo_4.json": "4d74f212",
+  "contact/perso/tartufo_4.webp": "ed68ac05",
+  "models/perso/tartufo_5.json": "8750cccb",
+  "contact/perso/tartufo_5.webp": "6f2535dd",
+  "models/perso/tartufo_6.json": "a03eb659",
+  "contact/perso/tartufo_6.webp": "f638cd5e",
   "models/layouts/tonno.json": "225a8e1c",
   "contact/tonno.webp": "47585e83",
   "models/layouts/tonno_2.json": "426121b8",
@@ -568,7 +879,18 @@
   "models/layouts/tonno_6.json": "b4f8dca8",
   "contact/tonno_6.webp": "1f1636d8",
   "models/toppings/tuna.glb": "fef00a00",
-  "models/toppings/red_onion.glb": "5f27bb84",
-  "models/toppings/caper.glb": "5581d04b"
+  "models/toppings/caper.glb": "5581d04b",
+  "models/perso/tonno.json": "17993f38",
+  "contact/perso/tonno.webp": "e7f62d37",
+  "models/perso/tonno_2.json": "3ec8ffca",
+  "contact/perso/tonno_2.webp": "9681ab05",
+  "models/perso/tonno_3.json": "aa4e5c73",
+  "contact/perso/tonno_3.webp": "2ebc4a24",
+  "models/perso/tonno_4.json": "19458712",
+  "contact/perso/tonno_4.webp": "2bbef765",
+  "models/perso/tonno_5.json": "5f37a7f3",
+  "contact/perso/tonno_5.webp": "c4342e03",
+  "models/perso/tonno_6.json": "dfe4ba05",
+  "contact/perso/tonno_6.webp": "4c87418e"
  }
 }

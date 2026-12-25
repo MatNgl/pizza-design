@@ -95,6 +95,7 @@
 .retour { position: absolute; left: 12px; top: calc(12px + env(safe-area-inset-top)); width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(var(--page) / .9); color: rgb(var(--texte)); cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / .22); }
 .retour svg, .sac svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+@media (max-width: 350px) { #detail[data-style] .titre { font-size: calc(26px * var(--t)); } #detail .chiffre { font-size: calc(23px * var(--t)); } #detail[data-style=ruzzola] .titre, #detail[data-style=controra] .titre { font-size: 26px; } } /* un nom long et son prix, sur le plus petit écran */
 /* ---------- la pizza à la carte ---------- */
 .duo { grid-column: 1 / -1; display: flex; gap: 10px; order: 5; } .duo > * { flex: 1 1 0; margin: 0; } .duo .bouton { padding: 0 8px; }
 #detail .duo { --p: calc(16px + env(safe-area-inset-bottom)); position: sticky; bottom: calc(var(--p) * -1); z-index: 1; margin: 0 0 calc(var(--p) * -1); padding: 8px 0 var(--p); background: linear-gradient(rgb(var(--page) / 0), rgb(var(--page)) 9px); } #detail .duo .rangee { margin: 0; } /* toujours sous le pouce, même quand la fiche défile */
