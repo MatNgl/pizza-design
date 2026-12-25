@@ -8,7 +8,7 @@ const T = 1680, R = 780, SORTIE = 800; // côté du rendu, rayon de la pizza, c�
   await p.evaluate(async ([T, R]) => {
     const { creerMoteur } = await import('/src/scene/moteur.js'); const { CARTE } = await import('/src/carte.js');
     document.body.innerHTML = '<canvas style="position:fixed;inset:0;width:100%;height:100%"></canvas>'; document.head.insertAdjacentHTML('beforeend', '<style>html,body{background:none!important}</style>');
-    const m = creerMoteur(document.querySelector('canvas'), { transparent: true, ombre: 4096 }); m.taille(T, T, 1); m.habiller(null, { env: 0.66, cle: 2.8, teinte: '#fff8ec', rebond: 0.45 });
+    const m = creerMoteur(document.querySelector('canvas'), { transparent: true, ombre: 4096, qualite: 'fine' }); m.taille(T, T, 1); m.habiller(null, { env: 0.66, cle: 2.8, teinte: '#fff8ec', rebond: 0.45 });
     window.voir = async (id) => { const r = CARTE.find((x) => x.id === id); await m.charger(r); m.cadrer({ rayon: R, cx: T / 2, cy: T / 2, pente: 0 }); m.dessiner([{ id, x: 0, angle: r.angle * Math.PI / 180 }]); };
   }, [T, R]);
   for (const id of process.argv.slice(2)) {

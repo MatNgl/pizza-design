@@ -9,6 +9,7 @@ import { assiette } from './assiettes.js';
 import { creerSommaire, teindre, PAGE, IMG } from './sommaire.js';
 import { creerPanier } from './panier.js';
 import { tirer } from './versions.js';
+import { alleger, creerChrono, reglageOmbres } from './ombres.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -49,7 +50,7 @@ function reveillerMoteur() {
   pretMoteur ??= (async () => {
     if (params.has('fixe') || !document.createElement('canvas').getContext('webgl2')) return null;
     const [{ creerMoteur }, { creerPlateau }] = await Promise.all([import('./scene/moteur.js'), import('./scene/plateau.js')]);
-    const m = creerMoteur(canvas, { transparent: true, ombre: matchMedia('(pointer: coarse)').matches ? 1536 : 2048 }); plateau = creerPlateau(m.scene); return m;
+    const m = creerMoteur(canvas, { transparent: true, ...reglageOmbres(params) }); plateau = creerPlateau(m.scene); return m;
   })().catch((e) => { console.warn('3D indisponible', e); return null; });
   return pretMoteur;
 }
@@ -75,7 +76,12 @@ function avancer(dt) {
   const p = moteur.pretes.get(ouverte); if (p?.herbes(Math.max(-60, Math.min(60, (vue.va - avant) / dt)), dt)) bouge = true;
   dessiner(); return bouge || doigts.size > 0;
 }
-function boucle(t) { if (!vive) { tourne = false; return; } const dt = dernier ? Math.min(50, t - dernier) / 1000 : 0.0167; dernier = t; if (avancer(Math.max(dt, 0.001))) requestAnimationFrame(boucle); else tourne = false; }
+const chrono = creerChrono(params); let trop = false; // téléphone à la peine : l'ombre simple, au prochain arrêt
+function boucle(t) {
+  if (!vive) { tourne = false; return; } const brut = dernier ? t - dernier : 16.7; dernier = t; if (!trop && chrono(brut, moteur) === 'ombres') trop = true;
+  if (avancer(Math.max(Math.min(50, brut) / 1000, 0.001))) return requestAnimationFrame(boucle);
+  tourne = false; if (trop) { trop = false; alleger(moteur).then(dessiner); }
+}
 function reveiller() { if (tourne || essai || !vive) return; tourne = true; dernier = 0; requestAnimationFrame(boucle); }
 
 async function ouvrir(id, depuis) {

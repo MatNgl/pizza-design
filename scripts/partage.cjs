@@ -8,7 +8,7 @@ const enregistrer = async (image, nom) => { for (let q = 88; ; q -= 4) { const b
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const part = async ([s, id]) => {
-    const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: K }); p.on('pageerror', (e) => console.log(e.message)); await p.goto(`${U}?essai#${s}`); await p.waitForFunction('window.__toutPret && window.__carte.etat.pret', null, { timeout: 170000 });
+    const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: K }); p.on('pageerror', (e) => console.log(e.message)); await p.goto(`${U}?essai&ombres=fine#${s}`); await p.waitForFunction('window.__toutPret && window.__carte.etat.pret', null, { timeout: 170000 });
     await p.addStyleTag({ content: '#mer,.enseigne,.coin,#site::before{display:none!important}' });
     await p.evaluate(([W, H, id]) => { const c = __carte, s = c.STYLES.find((x) => x.id === c.etat.style), f = s.composer; s.composer = (w, h) => ({ ...f(w, h), cx: W / 2, cy: H / 2, rayon: 252, pas: 3000 }); const m = c.moteur, d = m.dessiner; m.dessiner = () => {}; for (let i = 0; i < 200; i++) c.avancer(1 / 60); m.dessiner = d; c.roue.p = c.roue.cible = c.CARTE.findIndex((r) => r.id === id); dispatchEvent(new Event('resize')); }, [W, H, id]);
     await p.waitForTimeout(1200); const i = await p.screenshot(); await p.close(); return i;

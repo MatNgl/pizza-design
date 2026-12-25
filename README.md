@@ -83,6 +83,7 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 | `public/img/partage-*.jpg` | l'aperçu quand on partage un lien, refait par `node scripts/partage.cjs` (serveur de développement ouvert) |
 | `src/sommaire.js` | l'accueil commun aux deux pages |
 | `src/catalogue.js`, `src/assiettes.js` | le catalogue, sa vue 3D et les assiettes de chaque style |
+| `src/scene/fenetre.js`, `src/ombres.js` | l'ombre d'une fenêtre, adaptée du calcul de la banque, et son choix selon l'appareil : `?ombres=legere`, `telephone`, `ordinateur` ou `fine` pour comparer |
 | `src/versions.js` | la disposition de chaque pizza, tirée au hasard et gardée pendant la visite |
 | `src/panier.js` | le mode commande : interrupteur, panier, trois modes, suivi |
 | `src/boutique.css` | ce que le catalogue et le mode commande ajoutent aux styles |

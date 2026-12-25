@@ -1,5 +1,6 @@
 // Lumière de table : une grande fenêtre en haut à gauche, un réflecteur en bas à droite. Elle ne tourne jamais.
 import * as THREE from 'three';
+import { HAUTEUR, LOIN, PRES, facesDe, installer, rayon } from './fenetre.js';
 
 /** Pièce miniature dont on tire les reflets. Unités libres ; y vers le haut, z vers le bas de l'écran. */
 function studio() {
@@ -23,7 +24,8 @@ function studio() {
   return s;
 }
 
-export function creerLumiere(renderer, scene, { ombre }) {
+/** qualite : 'fine' (images fixes), 'ordinateur', 'telephone', ou 'legere', l'ombre simple d'avant pour les téléphones modestes. */
+export function creerLumiere(renderer, scene, { ombre, qualite }) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const s = studio();
   let env = null;
@@ -36,17 +38,27 @@ export function creerLumiere(renderer, scene, { ombre }) {
   cle.castShadow = true;
   cle.shadow.mapSize.setScalar(ombre);
   cle.shadow.bias = -0.0005; cle.shadow.normalBias = 0.006; cle.shadow.radius = 3;
+  let douce = qualite !== 'legere' && installer(qualite); renderer.shadowMap.type = douce ? THREE.BasicShadowMap : THREE.PCFShadowMap;
   const rebond = new THREE.DirectionalLight('#ffd9b4', 0.35);
   rebond.position.set(4, 3, 4);
   scene.add(cle, cle.target, rebond);
+  let dos = null;
+  if (douce) { // seconde carte, même place, sans lumière : les faces cachées. Un rayon nul dit au calcul de la sauter.
+    dos = new THREE.DirectionalLight('#000', 0); dos.position.copy(cle.position); dos.castShadow = true; dos.shadow.mapSize.setScalar(ombre); dos.shadow.radius = 0; scene.add(dos, dos.target);
+    facesDe(scene, cle, (m) => (douce ? m.side : null)); facesDe(scene, dos, () => THREE.BackSide);
+  }
+  /** Repasse à l'ombre simple, pour un téléphone à la peine. Rend vrai si quelque chose a changé. */
+  const alleger = () => {
+    if (!douce) return false; douce = false; dos.castShadow = false; renderer.shadowMap.type = THREE.PCFShadowMap; cle.shadow.radius = 3;
+    for (const l of [cle, dos]) { l.shadow.map?.dispose(); l.shadow.map = null; } scene.traverse((o) => { if (o.material) for (const m of [o.material].flat()) m.needsUpdate = true; }); return true;
+  };
   /** Zone couverte par l'ombre : ce que l'écran montre, rien de plus. */
   const couvrir = (demi) => {
-    const c = cle.shadow.camera; const h = 1.25;
-    c.left = -demi; c.right = demi; c.top = h; c.bottom = -h; c.near = 4; c.far = 11;
-    c.updateProjectionMatrix();
+    for (const l of [cle, dos]) if (l) { const c = l.shadow.camera; c.left = -demi; c.right = demi; c.top = HAUTEUR; c.bottom = -HAUTEUR; c.near = PRES; c.far = LOIN; c.updateProjectionMatrix(); }
+    if (douce) cle.shadow.radius = rayon(demi); // la zone change avec l'écran et le zoom : la fenêtre, elle, garde sa taille
   };
   couvrir(1.4);
   /** Force et chaleur changent d'un style à l'autre ; la direction, jamais. */
   const regler = (r) => { scene.environmentIntensity = r.env; cle.intensity = r.cle; cle.color.set(r.teinte); rebond.intensity = r.rebond; };
-  return { cle, rebond, couvrir, cuire, regler };
+  return { cle, rebond, couvrir, cuire, regler, alleger, get douce() { return douce; } };
 }

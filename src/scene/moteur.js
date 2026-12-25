@@ -7,17 +7,16 @@ import { creerPizza } from './pizza.js';
 const CHAMP = 20; // degrés
 export const INCLINAISON = 7 * Math.PI / 180;
 
-export function creerMoteur(canvas, { transparent = false, ombre = 2048 } = {}) {
+export function creerMoteur(canvas, { transparent = false, ombre = 2048, qualite = 'ordinateur' } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: transparent, powerPreference: 'high-performance' });
   renderer.setClearColor(0, transparent ? 0 : 1);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.info.autoReset = false;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(CHAMP, 1, 1, 100);
-  const lumiere = creerLumiere(renderer, scene, { ombre });
+  const lumiere = creerLumiere(renderer, scene, { ombre, qualite });
   const modeles = creerModeles(renderer);
   let fond = null;
   /** Change d'univers : le fond et la lumière ; les pizzas restent en mémoire. */

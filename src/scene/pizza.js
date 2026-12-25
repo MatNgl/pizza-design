@@ -22,6 +22,8 @@ const DIFFUSION = /* glsl */`#include <lights_fragment_begin>
 
 function matiere(source, nom, contact, jour) {
   const m = source.clone();
+  if (nom === 'parmesan') m.shadowSide = THREE.BackSide; // râpé, une feuille ajourée : l'ombre de chaque trou la ferait paraître sale
+  m.defines = { ...m.defines, FENETRE_CONTACT: '0.3' }; // la pizza a déjà ses ombres de contact
   const [chair, teinte] = CHAIR[nom] ?? [0.2, '#ffe0c0'];
   m.onBeforeCompile = (s) => {
     s.uniforms.uChair = { value: chair }; s.uniforms.uTeinte = { value: new THREE.Color(teinte) };
