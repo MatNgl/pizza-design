@@ -34,10 +34,10 @@ export function fiche(o, { nom, prix, nomL = null, liste = false, prixL = 3.1, .
   return o;
 }
 
-/** Vue entière (téléphone) : la pizza remplit la largeur, le nom reste dessous, tout le reste s'en va. */
-export function entiere(o, corps) {
-  const { W, H } = o; const sol = 24 + corps * 1.2; const rayon = Math.min((W / 2 - 8) / 1.03, (H - 30 - sol) / 2.5, 360); const jeu = Math.max(0, H - 30 - rayon * 2.49 - sol);
-  const cy = 30 + rayon * 1.04 + jeu * 0.42; return { rayon, cy, nom: cy + rayon * 1.45 + jeu * 0.1 };
+/** Vue entière (téléphone) : la fiche descend, il n'en dépasse que le nom ; la pizza remplit la largeur. haut : la place de la poignée, au-dessus du nom ; sol : la zone de sécurité du téléphone. */
+export function entiere(o, { corps, haut: poignee, sol }) {
+  const { W, H } = o; const reste = Math.round(poignee + corps * 1.2 + 12 + sol), haut = H - reste; const rayon = Math.min((W / 2 - 8) / 1.03, (haut - 40) / 2.1, 360);
+  return { rayon, cy: Math.max(20 + rayon * 1.05, haut * 0.5), chute: haut - o.horizon };
 }
 
 // Les gestes des lettres. t : 0 = en place, 1 = parti. d : +1 pour l'arrivante, -1 pour la sortante.

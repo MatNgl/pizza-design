@@ -18,7 +18,7 @@ const tactile = matchMedia('(pointer: coarse)').matches;
 const rad = Math.PI / 180;
 tirer(params);
 
-const site = $('#site'), sommaire = $('#sommaire'), canvas = $('#ciel'), mer = $('#mer'), eclats = $('.eclats'), fixes = $('#fixes'), enseigne = $('.enseigne');
+const site = $('#site'), sommaire = $('#sommaire'), canvas = $('#ciel'), mer = $('#mer'), eclats = $('.eclats'), poignee = $('.poignee'), fixes = $('#fixes'), enseigne = $('.enseigne');
 const roue = creerRoue(0);
 let style = null, texte = null, fond = null, extra = null, decor = null; // l'univers ouvert
 let moteur = null, creerFond = null, g = null;
@@ -38,18 +38,20 @@ function mesurer() {
   g.mesure = texte.mesurer(g.texte);
   mer.style.transform = place;
   const e = enseigne.getBoundingClientRect(); g.enseigne = { x: e.left + e.width / 2, y: e.top + e.height / 2, z: e.width / 2, w: e.height / 2 };
-  g.repos = { rayon: g.rayon, cy: g.cy, pas: g.pas }; g.plein = g.large ? null : entiere(g, g.mesure.corps); if (g.large) zoom.z = zoom.cible = 0;
+  g.repos = { rayon: g.rayon, cy: g.cy, pas: g.pas }; if (g.large) zoom.z = zoom.v = zoom.cible = 0; poignee.hidden = g.large;
+  g.plein = g.large ? null : entiere(g, { corps: g.mesure.corps, haut: poignee.offsetHeight, sol: parseFloat(getComputedStyle(poignee).scrollMarginBottom) || 0 });
   if (moteur) { g.dpr = Math.min(devicePixelRatio || 1, dprMax) * finesse; moteur.taille(W, H, g.dpr); }
   cadrer();
 }
 /** Place la vue entre la fiche (zoom 0) et la pizza entière (zoom 1). */
-const zoom = { z: 0, v: 0, cible: 0 };
+const zoom = { z: 0, v: 0, cible: 0, tenu: false };
 function cadrer() {
   const z = zoom.z; g.z = z;
   if (g.plein) { g.rayon = g.repos.rayon + (g.plein.rayon - g.repos.rayon) * z; g.cy = g.repos.cy + (g.plein.cy - g.repos.cy) * z; g.pas = g.repos.pas * g.rayon / g.repos.rayon; }
   const seul = Math.max(0, 1 - z * 1.6); enseigne.style.opacity = z ? seul.toFixed(3) : ''; enseigne.style.visibility = seul ? '' : 'hidden';
-  const chute = g.H - g.horizon + 40; site.classList.toggle('zoom', z !== 0); site.classList.toggle('plein', z > 0.995);
-  texte.degager(z, g.plein ? g.plein.nom - g.mesure.nomHaut : 0, chute); $('.verre').style.transform = eclats.style.transform = z ? `translateY(${(z * chute).toFixed(2)}px)` : '';
+  const chute = g.plein?.chute ?? 0; site.classList.toggle('zoom', z !== 0);
+  texte.degager(z, chute, g.plein ? g.horizon + chute + poignee.offsetHeight - g.mesure.nomHaut : 0); $('.verre').style.transform = eclats.style.transform = poignee.style.transform = z ? `translateY(${(z * chute).toFixed(2)}px)` : '';
+  eclats.style.opacity = z ? seul.toFixed(3) : '';
   if (moteur) { moteur.cadrer(g); fond.cadrer(g); extra?.cadrer(g); }
   for (const im of fixes.children) Object.assign(im.style, { left: `${g.cx}px`, top: `${g.cy}px`, width: `${g.rayon * 2.2}px`, height: `${g.rayon * 2.2}px` });
 }
@@ -98,7 +100,7 @@ function avancer(dt) {
     }
     vif = true;
   }
-  if (zoom.z !== zoom.cible || zoom.v) {
+  if (!zoom.tenu && (zoom.z !== zoom.cible || zoom.v)) {
     if (reduit) { zoom.z = zoom.cible; zoom.v = 0; } else for (let i = 0; i < 4; i++) { zoom.v += (-190 * (zoom.z - zoom.cible) - 24 * zoom.v) * dt / 4; zoom.z += zoom.v * dt / 4; }
     if (Math.abs(zoom.z - zoom.cible) < 0.0006 && Math.abs(zoom.v) < 0.01) { zoom.z = zoom.cible; zoom.v = 0; }
     cadrer(); vif = true;
@@ -127,16 +129,28 @@ const servir = (oui) => { rangee.haut = oui ? RANGEE : 0; site.classList.toggle(
 const panier = creerPanier({ hote: site, reduit, changer: servir }); servir(panier.actif);
 const auCentre = () => g && { x: g.cx, y: g.cy, r: g.rayon };
 let doigt = null, x0 = 0, parcouru = 0;
+let tirage = null; // un geste vers le haut ou le bas : la fiche descend et laisse la place à la pizza, ou remonte. { x, y } au départ ; puis { y, de, traces } quand elle suit le doigt
 const BORD = 24; // laissé au geste « retour » de l'iPhone
 let lancee = false; // elle roulait quand on l'a touchée : le doigt l'attrape, il ne l'agrandit pas
 site.addEventListener('pointerdown', (e) => {
   if (doigt === null) { parcouru = 0; lancee = Math.abs(roue.p - roue.cible) > 0.02; }
-  if (!pret || !style || doigt !== null || e.button > 0 || e.target.closest('a, button, #comptoir') || (e.pointerType === 'touch' && e.clientX < BORD)) return;
-  doigt = e.pointerId; x0 = e.clientX; entree = false; roue.saisir(e.timeStamp); document.body.classList.add('tenue');
+  if (!pret || !style || doigt !== null || e.button > 0 || e.target.closest('a, button:not(.poignee), #comptoir') || (e.pointerType === 'touch' && e.clientX < BORD)) return;
+  doigt = e.pointerId; x0 = e.clientX; entree = false; roue.saisir(e.timeStamp); tirage = g.plein && !lancee ? { x: e.clientX, y: e.clientY, traces: null } : null; document.body.classList.add('tenue');
   try { site.setPointerCapture(doigt); } catch { /* pointeur déjà parti */ }
 });
 addEventListener('pointermove', (e) => {
   if (e.pointerId !== doigt) return;
+  if (tirage?.traces) {
+    zoom.z = Math.min(1, Math.max(0, zoom.z + (e.clientY - tirage.y) / g.plein.chute)); tirage.y = e.clientY; const T = tirage.traces; T.push([e.timeStamp, zoom.z]); while (T.length > 2 && e.timeStamp - T[0][0] > 90) T.shift();
+    cadrer(); if (essai) peindre(); return reveiller();
+  }
+  if (tirage) {
+    const dx = Math.abs(e.clientX - tirage.x), dy = e.clientY - tirage.y;
+    if (Math.abs(dy) > 7 && Math.abs(dy) > dx * 1.2) {
+      parcouru = 99; if (dy > 0 === !zoom.cible) { roue.lacher(e.timeStamp + 999); zoom.tenu = true; zoom.v = 0; tirage = { y: e.clientY, de: zoom.cible, traces: [[e.timeStamp, zoom.z]] }; return reveiller(); }
+      tirage = null; // déjà en haut, ou déjà en bas : rien
+    } else if (dx > 9) tirage = null;
+  }
   parcouru += Math.abs(e.clientX - x0); let dp = -(e.clientX - x0) / g.pas; x0 = e.clientX;
   const vers = dp > 0 ? Math.floor(roue.p + 1e-6) + 1 : Math.ceil(roue.p - 1e-6) - 1;
   if (!disponible(vers)) dp *= 0.12; // la voisine n'est pas encore là : la roue résiste
@@ -144,13 +158,17 @@ addEventListener('pointermove', (e) => {
 });
 const lacher = (e) => {
   if (e.pointerId !== doigt) return;
-  doigt = null; document.body.classList.remove('tenue'); roue.lacher(e.timeStamp);
+  doigt = null; document.body.classList.remove('tenue'); const t = tirage?.traces; const { de } = tirage ?? {}; tirage = null;
+  if (t) {
+    const [t0, a] = t[0], [t1, b] = t[t.length - 1]; zoom.tenu = false; zoom.v = e.timeStamp - t1 > 80 || t1 - t0 < 8 ? 0 : (b - a) / (t1 - t0) * 1000; const vise = zoom.z + zoom.v * 0.15; return agrandir(de ? vise > 0.72 : vise > 0.28);
+  }
+  roue.lacher(e.timeStamp);
   if (!disponible(roue.cible)) roue.cible = Math.round(roue.p);
   reveiller(); approcher();
 };
 addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
 const pas = (n) => { if (!pret || !style || roue.tenue || !disponible(roue.cible + n)) return; entree = false; roue.pas(n); reveiller(); approcher(); };
-const agrandir = (oui) => { if (!pret || !style || !g.plein) return; zoom.cible = oui ? 1 : 0; reveiller(); };
+const agrandir = (oui) => { if (!pret || !style || !g.plein) return; zoom.cible = oui ? 1 : 0; poignee.setAttribute('aria-expanded', !oui); reveiller(); };
 /** Quelle pizza est sous le doigt ? */
 const surVerre = (x, y) => { const r = $('.verre').getBoundingClientRect(); return !zoom.cible && x >= r.left && x <= r.right && y >= r.top; };
 const touchee = (x, y) => surVerre(x, y) ? undefined : derniers.filter((v) => Math.hypot(x - g.cx - v.dx, y - g.cy) < g.rayon * 1.05).sort((a, b) => a.loin - b.loin)[0];
@@ -162,7 +180,7 @@ site.addEventListener('click', (e) => {
 });
 site.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || doigt !== null || !g || !style) return; const v = touchee(e.clientX, e.clientY); site.classList.toggle('voisine', !!v && v.k !== roue.cible); });
 addEventListener('keydown', (e) => { if (panier.ouvert) return; if (e.key === 'ArrowRight') pas(1); else if (e.key === 'ArrowLeft') pas(-1); else if (e.key === 'Escape' && zoom.cible) agrandir(false); else if (e.key === 'Escape' && style) location.hash = ''; });
-$('#avant').onclick = () => pas(-1); $('#apres').onclick = () => pas(1); $('#entiere').onclick = () => agrandir(!zoom.cible);
+$('#avant').onclick = () => pas(-1); $('#apres').onclick = () => pas(1); poignee.onclick = () => { if (parcouru < 9) agrandir(!zoom.cible); };
 // la page ne défile ni ne rebondit ; le bord gauche reste au système
 let bord = false;
 addEventListener('touchstart', (e) => { bord = e.touches[0].clientX < BORD; }, { passive: true });
@@ -190,7 +208,7 @@ async function router() {
   if (moi !== tour) return;
   style = voulu; texte = lettres; eclats.textContent = ''; decor = style.decor?.(eclats) ?? null; dit = '';
   if (moteur) { fond = creerFond(style); extra = style.monter?.(fond) ?? null; moteur.habiller(fond, style.lumiere); }
-  zoom.z = zoom.v = zoom.cible = 0; roue.tenue = false; roue.v = 0; roue.cible = 0; doigt = null; entree = !!moteur && !reduit; roue.p = avantP = entree ? -1 : 0; vp = 0; maree = moteur && !reduit ? 0 : 1; leve = vMaree = 0;
+  zoom.z = zoom.v = zoom.cible = 0; zoom.tenu = false; tirage = null; poignee.setAttribute('aria-expanded', true); roue.tenue = false; roue.v = 0; roue.cible = 0; doigt = null; entree = !!moteur && !reduit; roue.p = avantP = entree ? -1 : 0; vp = 0; maree = moteur && !reduit ? 0 : 1; leve = vMaree = 0;
   mesurer(); peindre(); canvas.style.visibility = ''; pret = true; if (!essai) reveiller(); approcher();
 }
 async function preparer() {

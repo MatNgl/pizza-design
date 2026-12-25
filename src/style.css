@@ -17,9 +17,11 @@ body { color: #fff; font-kerning: none; touch-action: none; user-select: none; -
 #site { position: absolute; inset: 0; cursor: grab; overflow: hidden; overflow: clip; } /* clip : un champ qui prend le clavier ne peut pas décaler la page */
 #site.voisine { cursor: pointer; }
 body.tenue #site { cursor: grabbing; }
-#site.plein .verre, #site.plein .eclats { visibility: hidden; }
 #site.zoom .noms { clip-path: none; }
 #ciel { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* La poignée de la fiche : elle se tire vers le bas pour voir la pizza en entier. */
+.poignee { --y: 7px; position: absolute; z-index: 1; left: 50%; top: 0; width: 96px; height: calc(var(--y) + 17px); margin-left: -48px; border: 0; padding: 0; background: none; color: inherit; cursor: grab; scroll-margin-bottom: env(safe-area-inset-bottom); }
+.poignee::before { content: ''; position: absolute; left: 50%; top: var(--y); width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: currentColor; opacity: .42; }
 .enseigne { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--haut) + env(safe-area-inset-top)); line-height: 1; color: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .enseigne::after { content: ''; position: absolute; inset: -14px -20px; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } #sommaire .choix a:focus-visible, .article:focus-visible { outline-offset: -5px; outline-width: 3px; }
@@ -45,6 +47,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .lecture { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #fixes { position: absolute; inset: 0; }
 #fixes img { position: absolute; transform: translate(-50%, -50%); }
+
+#site[data-style=flipper] .poignee { --y: 30px; } #site[data-style=tovaglia] .poignee { --y: 17px; }
 
 /* ---------- Controra ---------- */
 [data-style=controra] { font-family: Georama, 'Avenir Next', 'Segoe UI', sans-serif; }
@@ -125,9 +129,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 [data-style=tovaglia] .verre::after { inset: 13px 68px 86px; border: 3px double rgb(var(--encre) / .5); border-radius: 4px; }
 [data-style=tovaglia] .noms, [data-style=tovaglia] .prix { font-family: Lobster, cursive; font-style: normal; }
 [data-style=tovaglia] .garnitures { font-weight: 600; }
-[data-style=tovaglia] .noms { isolation: isolate; }
-[data-style=tovaglia] .noms::before { content: ''; position: absolute; z-index: -1; inset: -6px -10px -2px; border-radius: 99px; background: #fbf6ea; box-shadow: 0 0 0 2px rgb(var(--encre) / .6), 0 6px 16px rgb(0 0 0 / .3); opacity: 0; transition: opacity .2s; }
-[data-style=tovaglia].plein .noms::before { opacity: 1; }
 [data-style=tovaglia] .repere { gap: 9px; }
 [data-style=tovaglia] .repere i { background: rgb(var(--encre)); }
 
@@ -138,8 +139,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 [data-style=flipper] .verre::before { inset: 0 0 auto; height: 9px; background: linear-gradient(#fff, #8d8a8c 18%, #f4f1ee 34%, #6e6b6e 50%, #f4f1ee 66%, #77747a 84%, #2a2628); }
 [data-style=flipper] .verre::after { inset: 9px 0 auto; height: 16px; background: repeating-conic-gradient(#120d0e 0 25%, #fbf1de 0 50%) 0 0 / 16px 16px; box-shadow: 0 3px 8px rgb(0 0 0 / .45); }
 [data-style=flipper] .noms { font-family: Yellowtail, cursive; color: #fff6ee; isolation: isolate; }
-[data-style=flipper] .noms::before { content: ''; position: absolute; z-index: -1; inset: -4px -11px -8px; border-radius: 18px; background: rgb(var(--nuit) / .94); box-shadow: 0 0 0 2px rgb(var(--neon)), 0 0 18px rgb(var(--neon) / .7), inset 0 0 18px rgb(var(--neon) / .3); opacity: 0; transition: opacity .2s; }
-[data-style=flipper].plein .noms::before { opacity: 1; }
 [data-style=flipper] .noms span { text-shadow: 0 0 3px #fff, 0 0 9px rgb(var(--neon)), 0 0 20px rgb(var(--neon)), 0 0 38px rgb(var(--neon) / .7); }
 [data-style=flipper] .noms .ligne { overflow: visible; }
 [data-style=flipper] .garnitures { font-weight: 600; letter-spacing: .01em; }

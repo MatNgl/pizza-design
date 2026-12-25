@@ -66,7 +66,6 @@ export function creerTexte(racine, style, { reduit }) {
       const a = z === 'ing' ? zone.left : B[0].left, L = z === 'ing' ? zone.width : B[B.length - 1].right - a;
       S.forEach((s, i) => { s.x = s.fixe ?? borne((B[i].left + B[i].width / 2 - a) / L); });
     }
-    for (const l of lignes) { const S = l.nom.signes; const q = (e) => (e.boite ?? e.el).getBoundingClientRect(); l.nom.centre = innerWidth / 2 - (q(S[0]).left + q(S[S.length - 1]).right) / 2; }
     trajet = zones.nom.getBoundingClientRect().width * 1.12 + 40; diametre = corps * 0.62;
     return { corps, taille: trouve || 13, hi, nomHaut: zones.nom.getBoundingClientRect().top };
   }
@@ -97,10 +96,9 @@ export function creerTexte(racine, style, { reduit }) {
     }
   }
 
-  /** z : 0 = fiche, 1 = vue entière ; le nom descend et se centre, le reste s'en va. */
-  const degager = (z, dNom, dReste) => {
-    zones.nom.style.transform = z ? `translateY(${(z * dNom).toFixed(2)}px)` : ''; for (const l of lignes) l.nom.el.style.transform = z ? `translateX(${(z * l.nom.centre).toFixed(2)}px)` : '';
-    for (const e of [zones.ing, zones.prix, repere]) e.style.transform = z ? `translateY(${(z * dReste).toFixed(2)}px)` : '';
+  /** z : 0 = fiche, 1 = vue entière. Tout descend avec la fiche ; il ne reste que le nom. */
+  const degager = (z, chute, nom) => {
+    for (const e of [zones.nom, zones.ing, zones.prix, repere]) { e.style.transform = z ? `translateY(${(z * (e === zones.nom ? nom : chute)).toFixed(2)}px)` : ''; if (e !== zones.nom) e.style.opacity = z ? Math.max(0, 1 - 2.4 * z).toFixed(3) : ''; }
   };
 
   const points = CARTE.map(() => { const e = document.createElement('i'); repere.append(e); return e; });

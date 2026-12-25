@@ -62,14 +62,14 @@
 [data-style=nebbia] .article, #detail[data-style=nebbia] { background: linear-gradient(rgb(255 255 255 / .35), transparent 60%), rgb(var(--air)); }
 [data-style=nebbia] .fiche { background: linear-gradient(#fff, rgb(255 255 255 / 0) 4px), repeating-linear-gradient(90deg, rgb(255 255 255 / .34) 0, rgb(255 255 255 / .04) 3px, rgb(20 24 34 / .005) 7px, rgb(20 24 34 / .05) 12.4px, rgb(255 255 255 / .34) 13px), rgb(var(--air)); }
 [data-style=nebbia] .article .fiche { margin-top: 34px; }
-#catalogue[data-style=tovaglia], #detail[data-style=tovaglia] .scene, [data-page=catalogue] #sommaire .choix a[data-style=tovaglia] { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ton0) 50%, transparent) 0 30px, transparent 30px 60px), repeating-linear-gradient(color-mix(in srgb, var(--ton0) 50%, transparent) 0 30px, transparent 30px 60px), var(--ton1); }
+#catalogue[data-style=tovaglia], #detail[data-style=tovaglia] .scene, #detail.tirable[data-style=tovaglia], [data-page=catalogue] #sommaire .choix a[data-style=tovaglia] { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ton0) 50%, transparent) 0 30px, transparent 30px 60px), repeating-linear-gradient(color-mix(in srgb, var(--ton0) 50%, transparent) 0 30px, transparent 30px 60px), var(--ton1); }
 #detail[data-style=tovaglia] { background: rgb(var(--page)); }
 #catalogue[data-style=tovaglia]::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top) + 66px); background: linear-gradient(rgb(255 255 255 / .22), transparent 40%, rgb(0 0 0 / .16)), repeating-linear-gradient(90deg, #00793f 0 34px, #fbf6ea 34px 68px, #c8202f 68px 102px); -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat, radial-gradient(17px 12px at 50% 0, #000 98%, transparent) bottom / 34px 12px repeat-x; mask: linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat, radial-gradient(17px 12px at 50% 0, #000 98%, transparent) bottom / 34px 12px repeat-x; }
 [data-style=tovaglia] .fiche { background: linear-gradient(90deg, #009246 33.34%, #fff 33.34% 66.66%, #ce2b37 66.66%) top / 100% 7px no-repeat, rgb(var(--page)); }
 [data-style=tovaglia] .article .fiche { width: calc(100% - 28px); max-width: 420px; flex: none; margin: 34px 14px 6px; padding: 24px 20px 22px; box-shadow: 0 8px 20px rgb(60 10 0 / .3); }
 [data-style=tovaglia] .article .fiche::after { content: ''; position: absolute; inset: 13px 6px 6px; border: 3px double rgb(var(--encre) / .45); border-radius: 3px; pointer-events: none; }
 [data-style=tovaglia] .article:last-child { padding-bottom: 26px; }
-[data-style=flipper] .article, #detail[data-style=flipper] .scene, [data-page=catalogue] #sommaire .choix a[data-style=flipper] { background: linear-gradient(rgb(0 0 0 / .34), transparent 34%, rgb(0 0 0 / .36)), repeating-linear-gradient(90deg, rgb(0 0 0 / .55) 0, rgb(0 0 0 / .08) 6px, rgb(255 236 214 / .34) 14px, rgb(0 0 0 / .02) 21px, rgb(0 0 0 / .16) 32px, rgb(0 0 0 / .6) 39px), rgb(var(--vinyle)); }
+[data-style=flipper] .article, #detail[data-style=flipper] .scene, #detail.tirable[data-style=flipper], [data-page=catalogue] #sommaire .choix a[data-style=flipper] { background: linear-gradient(rgb(0 0 0 / .34), transparent 34%, rgb(0 0 0 / .36)), repeating-linear-gradient(90deg, rgb(0 0 0 / .55) 0, rgb(0 0 0 / .08) 6px, rgb(255 236 214 / .34) 14px, rgb(0 0 0 / .02) 21px, rgb(0 0 0 / .16) 32px, rgb(0 0 0 / .6) 39px), rgb(var(--vinyle)); }
 #detail[data-style=flipper] { background: rgb(var(--nuit)); }
 [data-style=flipper] .fiche { background: repeating-conic-gradient(#120d0e 0 25%, #fbf1de 0 50%) 0 5px / 14px 14px repeat-x, linear-gradient(#fff, #8d8a8c 40%, #f4f1ee 60%, #6e6b6e) top / 100% 5px no-repeat, rgb(var(--nuit)); }
 [data-style=flipper] .fiche { padding-top: 34px; }
@@ -99,11 +99,12 @@
 
 @media (max-width: 350px) { #detail[data-style] .titre { font-size: calc(26px * var(--t)); } #detail .chiffre { font-size: calc(23px * var(--t)); } #detail[data-style=ruzzola] .titre, #detail[data-style=controra] .titre { font-size: 26px; } } /* un nom long et son prix, sur le plus petit écran */
 /* ---------- la pizza en entier ---------- */
-.poignee { display: none; }
+#detail .poignee { display: none; }
 @media (max-aspect-ratio: 1149/1000) {
 #detail.tirable { overflow: hidden; } #detail.tirable .fiche { position: relative; grid-row: 2; z-index: 1; touch-action: none; } #detail.tirable.long:not(.plein) .fiche { touch-action: pan-y; } #detail.tirable.long:not(.plein) .fiche :is(.poignee, .titre, .cout) { touch-action: none; }
-#detail.tirable .poignee { display: block; position: absolute; left: 50%; top: 0; width: 96px; height: 22px; margin-left: -48px; border: 0; background: none; cursor: grab; scroll-margin-bottom: env(safe-area-inset-bottom); }
-.poignee::before { content: ''; position: absolute; left: 50%; top: 7px; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: rgb(var(--texte) / .34); }
+#detail.tirable .poignee { display: block; }
+#detail[data-style=flipper] .poignee { --y: 23px; } #detail[data-style=tovaglia] .poignee { --y: 12px; }
+#detail.tirable:is([data-style=flipper], [data-style=tovaglia]) .scene { background: none; } /* le décor couvre toute la page : il ne bouge pas quand la fiche descend */
 #detail.plein .scene { position: absolute; inset: 0; } #detail.plein .fiche { overflow: hidden; }
 }
 /* ---------- la pizza à la carte ---------- */

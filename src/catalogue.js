@@ -62,8 +62,7 @@ function reveillerMoteur() {
 }
 /* ---------- la pizza en entier : la fiche se tire vers le bas, et se remonte ---------- */
 // q : 0, la fiche est là ; 1, il n'en reste que le nom et la pizza prend l'écran. Le doigt, le toucher et la poignée ne font que bouger q ; tout le reste se lit dessus.
-const EN_ENTIER = new Set(['lido']); // à l'essai dans un seul style
-const paysage = matchMedia('(min-aspect-ratio: 23/20)'), fiche = $('#detail .fiche'), poignee = $('.poignee'), tirable = () => EN_ENTIER.has(style?.id) && !paysage.matches;
+const paysage = matchMedia('(min-aspect-ratio: 23/20)'), fiche = $('#detail .fiche'), poignee = $('.poignee'), tirable = () => !!style && !paysage.matches; // sur téléphone tenu droit
 const RESTE = ['.cout', '.avec', 'dl', '.duo', '.carte-libre'].map((s) => $(`#detail ${s}`)); // tout sauf le nom
 let q = 0, vq = 0, versQ = 0, plein = false; const pente = () => (versQ ? 0.42 : atelier.ouvert ? 0.42 : PENTE); // en entier, elle se redresse
 function cadre() { // la place de la pizza, entre la vue normale et la vue en entier

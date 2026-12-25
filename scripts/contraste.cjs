@@ -11,7 +11,7 @@ const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 
   for (const v of V.filter((_, i) => i % sur === part)) {
     if (v >= 100 && W / H > 1.15) break;
     await p.evaluate((v) => { const c = __carte; const z = v >= 100 ? 1 : 0; c.zoom.z = c.zoom.cible = z; c.cadrer(); c.roue.p = c.roue.cible = v - 100 * z; c.peindre(); }, v); const A = await brut();
-    const zones = await p.evaluate((plein) => ({ ...(plein ? {} : { enseigne: ['.enseigne'] }), nom: ['.noms'], ing: ['.garnitures'], prix: ['.prix'] }), v >= 100); const R = {};
+    const zones = v >= 100 ? { nom: ['.noms'] } : { enseigne: ['.enseigne'], nom: ['.noms'], ing: ['.garnitures'], prix: ['.prix'] }; const R = {};
     for (const z in zones) R[z] = await p.evaluate((s) => { const L = [...document.querySelectorAll(s === '.enseigne' ? s : `${s} .la`)].map((e) => e.getBoundingClientRect()); return [Math.min(...L.map((r) => r.left)) - 4, Math.min(...L.map((r) => r.top)) - 4, Math.max(...L.map((r) => r.right)) + 4, Math.max(...L.map((r) => r.bottom)) + 4].map(Math.round); }, zones[z][0]);
     const t = await p.addStyleTag({ content: '.ligne{opacity:0!important}.enseigne{color:transparent!important;text-shadow:none!important}' }); const B = await brut(); await t.evaluate((e) => e.remove()); let s = '';
     for (const z in R) { const [a, h, d, u] = R[z]; const D = []; let max = 0;

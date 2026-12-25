@@ -24,7 +24,7 @@ export default {
   glsl: `${COTE}\nvec3 couleur(vec2 p){ vec3 c = partage(p, 0); return c * (1. - ombre(p, vec2(.05, .06), .95, 1.10) * .42); }`,
   COTE,
   monter(fond) {
-    const u = { ...fond.u, uNom: { value: new THREE.Vector4() }, uNom2: { value: new THREE.Vector4() }, uCentre: { value: new THREE.Vector2() } };
+    const u = { ...fond.u, uNom: { value: new THREE.Vector4() }, uNom2: { value: new THREE.Vector4(-999, -999, 0, 0) }, uCentre: { value: new THREE.Vector2() } };
     const encre = (vertexShader, forme) => new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthTest: true, depthFunc: THREE.LessEqualDepth, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
       vertexShader: `uniform vec2 uCentre; attribute vec2 normale; uniform float uRayon; uniform vec2 uTaille; attribute vec2 cote; varying vec2 vC; varying float vE;\n${vertexShader}`,
       fragmentShader: `${fond.COMMUN}\n${COTE}\nuniform vec4 uNom, uNom2; varying vec2 vC; varying float vE; void main(){ float a = 1.; ${forme} { vec2 e = max(abs(ici() - uNom.xy) - uNom.zw, 0.); a *= mix(smoothstep(2., 16., length(e)), 1., clamp(uPlein, 0., 1.)); e = max(abs(ici() - uNom2.xy) - uNom2.zw, 0.); a *= mix(1., smoothstep(2., 26., length(e)), clamp(uPlein, 0., 1.)); } // les traits s'écartent autour de l'enseigne et du nom\n gl_FragColor = vec4(partage(ici(), 1), a);\n#include <colorspace_fragment>\n}` });
@@ -49,7 +49,6 @@ export default {
     return {
       cadrer(n) {
         g = n; u.uCentre.value.set(g.cx, g.cy); if (g.enseigne) u.uNom.value.set(g.enseigne.x, g.enseigne.y, g.enseigne.z, g.enseigne.w);
-        if (g.plein) u.uNom2.value.set(g.W / 2, g.plein.nom + g.mesure.corps * 0.6, g.W / 2 - g.marge, g.mesure.corps * 0.36);
       },
       poser(vus) {
         const t = Math.max(4.5, g.rayon * 0.028);
