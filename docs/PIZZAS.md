@@ -50,4 +50,4 @@ L'ordre de `src/carte.js` est celui de la roue et du catalogue.
 
 ## Pourquoi du KTX2
 
-La banque est en webp. Ce site montre plusieurs pizzas à la fois et les garde toutes en mémoire : en KTX2, les huit pizzas tiennent dans environ 79 Mo de mémoire graphique, contre à peu près quatre fois plus en webp. Les tailles de textures sont celles de `prendre.mjs`, sauf la spianata (1536 px), notée dans `aliments.json`.
+La banque est en webp. Ce site montre plusieurs pizzas à la fois et en garde plusieurs en mémoire : en KTX2, les huit pizzas tiennent dans environ 79 Mo de mémoire graphique, contre à peu près quatre fois plus en webp. Les tailles de textures sont celles de `prendre.mjs`, sauf la spianata (1536 px), notée dans `aliments.json`.

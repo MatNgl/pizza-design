@@ -41,6 +41,7 @@ function etaler(s) {
 let haut = 0; catalogue.addEventListener('scroll', () => { const y = Math.max(0, catalogue.scrollTop); if (Math.abs(y - haut) < 8 && y > 8) return; $('.coin').classList.toggle('efface', y > haut && y > 40 && !ouverte); haut = y; }, { passive: true });
 
 /* ---------- la vue détaillée ---------- */
+let dprMax = 2, pannes = 0; const vues = [];
 let moteur = null, plateau = null, pretMoteur = null, tour = 0;
 const vue = { angle: 0, pente: 0, zoom: 1, va: 0, vp: 0, vz: 0, versPente: 0, versZoom: 1, versAngle: null }; let g = null, vive = false, tourne = false, dernier = 0;
 const PENTE = 0.66, PENTE_MAX = 1.2, ZOOM_MAX = 2;
@@ -49,14 +50,17 @@ function reveillerMoteur() {
   pretMoteur ??= (async () => {
     if (params.has('fixe') || !document.createElement('canvas').getContext('webgl2')) return null;
     const [{ creerMoteur }, { creerPlateau }] = await Promise.all([import('./scene/moteur.js'), import('./scene/plateau.js')]);
-    const m = creerMoteur(canvas, { transparent: true, ombre: matchMedia('(pointer: coarse)').matches ? 1536 : 2048 }); plateau = creerPlateau(m.scene); return m;
+    const tactile = matchMedia('(pointer: coarse)').matches;
+    const m = creerMoteur(canvas, { transparent: true, ombre: tactile ? 1536 : 2048,
+      surPerte() { pannes++; dprMax = 1.5; vive = false; detail.classList.remove('vive'); }, // carte graphique réinitialisée : l'image reprend sa place, le temps de tout relire
+      surRetour() { if (ouverte && pannes < 3) montrer(CARTE.find((x) => x.id === ouverte), ++tour); } }); plateau = creerPlateau(m.scene); return m;
   })().catch((e) => { console.warn('3D indisponible', e); return null; });
   return pretMoteur;
 }
 function mesurer() {
   const s = scene.getBoundingClientRect(); const rayon = Math.min(s.width * 0.41, s.height * 0.43);
   g = { L: s.width, H: s.height, cx: s.width / 2, cy: s.height / 2, rayon }; detail.style.setProperty('--d', `${2 * rayon}px`);
-  moteur?.taille(s.width, s.height, Math.min(devicePixelRatio || 1, 2.5));
+  moteur?.taille(s.width, s.height, Math.min(devicePixelRatio || 1, dprMax));
 }
 function dessiner() {
   if (!vive || !g) return;
@@ -93,9 +97,14 @@ async function ouvrir(id, depuis) {
     $('#detail .fiche').animate([{ transform: 'translateY(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: d?.width ? 120 : 0, easing: 'cubic-bezier(.2, .9, .25, 1)', fill: 'backwards' });
   }
   $('.retour').focus({ preventScroll: true });
-  moteur = await reveillerMoteur(); if (!moteur || moi !== tour) return;
+  await montrer(r, moi, pose);
+}
+/** La 3D prend la place de l'image. */
+async function montrer(r, moi, pose = Promise.resolve()) {
+  const { id } = r; moteur = await reveillerMoteur(); if (!moteur || moi !== tour) return;
   try { await Promise.all([moteur.charger(r), plateau.vetir(assiette(style, id)), pose.catch(() => {})]); } catch (e) { console.warn('3D indisponible', e); return; }
   if (moi !== tour) return;
+  vues.splice(0, vues.length, id, ...vues.filter((x) => x !== id).slice(0, 1)); moteur.garder(vues); // les deux dernières vues restent en mémoire
   moteur.habiller(null, style.lumiere); mesurer();
   const autre = r.version !== r.pose && !reduit; detail.classList.toggle('autre', autre); // l'image montre la référence : si la 3D en montre une autre, l'une se fond dans l'autre avant de bouger
   Object.assign(vue, { angle: r.angle * Math.PI / 180, pente: 0, zoom: 1, va: reduit || autre ? 0 : -1.1, vp: 0, vz: 0, versPente: autre ? 0 : PENTE, versZoom: 1 }); if (reduit) vue.pente = PENTE;

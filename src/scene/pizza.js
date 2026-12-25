@@ -87,6 +87,9 @@ export async function creerPizza(modeles, recette) {
   let pliee = false;
   return {
     id: recette.id, groupe, matieres, jour,
+    /** Les fichiers dont elle a besoin, au nom que leur donne modeles.js. */
+    cles: [`base/${recette.pate}`, `contact/${version}`, ...recette.garnitures.map((n) => `toppings/${n}`)],
+    jeter() { groupe.removeFromParent(); groupe.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.isMesh) o.material.dispose(); }); },
     /** acc : accélération angulaire (rad/s²). Rend vrai tant que les herbes bougent. */
     herbes(acc, dt) {
       let vif = 0;

@@ -105,12 +105,13 @@ Ils demandent Playwright avec Chromium, et un serveur sur le port 5191 (`npm run
 | `node scripts/catalogue.cjs <dossier> lido` | même format partout, ouvrir, tourner, pencher, zoomer, revenir, toutes les largeurs |
 | `node scripts/commande.cjs <dossier> lido` | allumer, ajouter depuis les deux pages, totaux, les trois modes, champs oubliés, heure à + 30 min, rechargement, éteindre, toutes les largeurs |
 | `node scripts/pizzas.cjs tel 1` | chaque pizza en 3D se charge sans erreur ni fichier manquant (`tel` ou `ordi`, version 1 à 6) |
+| `node scripts/perte.cjs roue` | la carte graphique est réinitialisée et la mémoire vidée, comme sur iPhone : la photo prend le relais, la 3D revient, rien n'est noir (`roue` ou `catalogue`) |
 | `node scripts/versions.cjs` | une version par visite, la même partout ; images et commande sur la référence |
 | `node scripts/contraste.cjs lido 390x673` | contraste des lettres mesuré sur l'image rendue |
 
 ## État du prototype
 
-Vérifié dans un navigateur de test, dans les sept styles : les contrôles ci-dessus passent, avec un contraste d'au moins 4,5:1. Les huit pizzas occupent environ 79 Mo de mémoire graphique et 16 Mo de téléchargement, chargées de proche en proche (estimation du moteur).
+Vérifié dans un navigateur de test, dans les sept styles : les contrôles ci-dessus passent, avec un contraste d'au moins 4,5:1. Sur téléphone, seules la pizza courante et deux voisines de chaque côté restent en mémoire : environ 50 Mo de modèles, contre 79 Mo pour les huit sur ordinateur.
 
 **Pas encore vérifié sur un vrai iPhone** : la fluidité, et la couleur de la bande de l'heure dans Brave.
 
