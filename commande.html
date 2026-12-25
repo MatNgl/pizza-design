@@ -2,26 +2,33 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>La commande</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<title>Huit pizzas, sept styles</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="La carte de pizzeria qu’on fait rouler du bout du doigt, en 3D. Choisissez votre style.">
+<link rel="canonical" href="https://matngl.github.io/pizza-carte/roue/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="Pizza Design">
-<meta property="og:url" content="https://matngl.github.io/pizza-design/">
+<meta property="og:site_name" content="Pizza Carte">
+<meta property="og:url" content="https://matngl.github.io/pizza-carte/roue/">
 <meta property="og:title" content="Huit pizzas, sept styles">
 <meta property="og:description" content="La carte de pizzeria qu’on fait rouler du bout du doigt, en 3D. Choisissez votre style.">
-<meta property="og:image" content="https://matngl.github.io/pizza-design/img/partage-roue.jpg">
+<meta property="og:image" content="https://matngl.github.io/pizza-carte/roue/img/partage-roue.jpg?v=8db4a8e8">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Une pizza coupée en sept parts, chacune dans un style et avec une garniture différente">
 <meta name="twitter:card" content="summary_large_image">
-<!-- Ancienne page : la commande est maintenant un mode de la roue et du catalogue. On l'allume et on y va. -->
-<script>
-try { const c = 'pizza-design/commande', e = JSON.parse(localStorage.getItem(c)) || {}; e.actif = true; localStorage.setItem(c, JSON.stringify(e)); } catch (e) { /* navigation privée */ }
-location.replace('./' + location.hash);
-</script>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="./icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icone-180.png">
+<!-- Le projet a déménagé. Ce qui suit le # (le style, la pizza) est gardé. -->
+<script>location.replace('https://matngl.github.io/pizza-carte/roue/' + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://matngl.github.io/pizza-carte/roue/"></noscript>
+<style>html{background:#000;color:#fff;font:18px/1.5 system-ui,sans-serif} body{margin:0;min-height:90vh;display:grid;place-content:center;gap:14px;padding:24px;text-align:center} p{margin:0} a{color:#fff;font-weight:700;display:inline-block;padding:12px}</style>
 </head>
-<body><a href="./">Voir la carte</a></body>
+<body>
+<p>La carte a changé d'adresse.</p>
+<p><a id="lien" href="https://matngl.github.io/pizza-carte/roue/">Ouvrir la nouvelle page</a></p>
+<script>document.getElementById('lien').href += location.search + location.hash;</script>
+</body>
 </html>

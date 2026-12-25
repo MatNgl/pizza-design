@@ -1,5 +1,12 @@
 # pizza-design
 
+> **Le projet continue dans [MatNgl/pizza-carte](https://github.com/MatNgl/pizza-carte), dossier `roue/`.** Plus aucun travail ne se fait ici.
+>
+> - La roue : https://matngl.github.io/pizza-carte/roue/
+> - Le catalogue : https://matngl.github.io/pizza-carte/roue/catalogue.html
+>
+> Ce site ne fait plus que renvoyer vers ces deux adresses, en gardant ce qui suit le `#`. Le dernier état du site complet est le commit `3945ac6`. La suite de ce document décrit cette ancienne version.
+
 La carte d'une pizzeria fictive, avec huit pizzas 3D faites dans Blender. Deux présentations, chacune en sept styles.
 
 | Page | Lien | Ce qu'on y fait |

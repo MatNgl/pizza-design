@@ -9,10 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci || (sleep 10 && npm ci)
-      - run: npm run build
+      # Simple renvoi vers pizza-carte : les trois pages, les icônes, et les images d'aperçu pour les liens déjà partagés.
+      - run: mkdir -p dist/img && cp index.html catalogue.html commande.html public/icone.svg public/icone-180.png dist/ && cp public/img/partage-roue.jpg public/img/partage-catalogue.jpg dist/img/
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   publier:
