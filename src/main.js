@@ -9,7 +9,6 @@ import { peindreHaut } from './haut.js';
 import { creerSommaire, PAGE } from './sommaire.js';
 import { creerPanier, RANGEE } from './panier.js';
 import { tirer } from './versions.js';
-import { alleger, creerChrono, reglageOmbres } from './ombres.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -84,7 +83,7 @@ function peindre() {
 }
 
 /* ---------- horloge : elle s'arrête dès que rien ne bouge ---------- */
-let leve = 0, vMaree = 0, tourne = false, dernier = 0, vp = 0, avantP = 0, trop = false; const chrono = creerChrono(params);
+let leve = 0, vMaree = 0, tourne = false, dernier = 0, vp = 0, avantP = 0, lents = 0;
 function avancer(dt) {
   let vif = roue.avancer(dt);
   const v = (roue.p - avantP) / dt; avantP = roue.p; const acc = (v - vp) / dt; vp = v;
@@ -108,9 +107,9 @@ function avancer(dt) {
 function boucle(t) {
   if (!tourne || !style) { tourne = false; return; }
   const brut = dernier ? t - dernier : 16.7; dernier = t;
-  // téléphone à la peine : l'ombre simple d'abord, au prochain arrêt ; si cela ne suffit pas, la finesse baisse d'un cran plutôt que de saccader
-  const avis = trop || !window.__toutPret ? null : chrono(brut, moteur); /* pas pendant le chargement */ if (avis === 'ombres') trop = true; else if (avis && finesse > 0.6) { finesse *= 0.82; mesurer(); }
-  if (avancer(Math.min(brut, 50) / 1000)) requestAnimationFrame(boucle); else { tourne = false; dire(); if (trop) { trop = false; alleger(moteur).then(() => { peindre(); }); } }
+  // téléphone à la peine : on baisse la finesse d'un cran plutôt que de saccader
+  if (brut < 250) { lents = brut > 24 ? lents + 1 : Math.max(0, lents - 0.5); if (lents > 24 && finesse > 0.6) { finesse *= 0.82; lents = 0; mesurer(); } }
+  if (avancer(Math.min(brut, 50) / 1000)) requestAnimationFrame(boucle); else { tourne = false; dire(); }
 }
 function reveiller() { if (tourne || essai || !g || !pret) return; tourne = true; dernier = 0; requestAnimationFrame(boucle); }
 let dit = '';
@@ -197,7 +196,7 @@ async function preparer() {
   if (ok) {
     try {
       const [m, f] = await Promise.all([import('./scene/moteur.js'), import('./scene/fond.js')]);
-      creerFond = f.creerFond; moteur = m.creerMoteur(canvas, reglageOmbres(params));
+      creerFond = f.creerFond; moteur = m.creerMoteur(canvas, { ombre: tactile ? 1536 : 2048 });
       canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
       canvas.addEventListener('webglcontextrestored', () => { moteur.lumiere.cuire(); peindre(); reveiller(); });
       await moteur.charger(CARTE[0]);

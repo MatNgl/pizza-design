@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: +t, height: +t } });
   p.on('pageerror', (e) => console.log('ERREUR', e.message)); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(m.text().slice(0, 600)));
-  await p.goto(`http://localhost:${process.env.PORT || 5190}/labo.html?t=${t}&ombre=${process.env.OMBRE || 'ordinateur'}&carte=${process.env.CARTE || 2048}`); await p.waitForFunction('window.labo');
+  await p.goto(`http://localhost:${process.env.PORT || 5190}/labo.html?t=${t}`); await p.waitForFunction('window.labo');
   for (const v of vues) {
     const [id, ...n] = v.split(':'); const k = await p.evaluate(([i, a]) => labo.voir(i, ...a), [id, n.map(Number)]);
     await p.screenshot({ path: `${dir}/${v.replace(/:/g, '_')}.png`, omitBackground: true }); console.log(v, k, 'triangles');
