@@ -64,7 +64,7 @@ export function creerPanier({ hote, reduit, changer, derriere = () => [] }) {
   const peindreRangees = () => { for (const e of branches.keys()) if (e.isConnected) peindreRangee(e); else branches.delete(e); };
   function peindreRangee(rangee) {
     rangee.hidden = !etat.actif; if (!etat.actif) { rangee.replaceChildren(); return; }
-    const { recette: r, depart, composee } = branches.get(rangee), cle = composee?.cle() ?? r.id, n = etat.lignes[cle]; const sens = rangee.contains(document.activeElement) ? document.activeElement.dataset.sens ?? 1 : null;
+    const { recette: r, depart, composee } = branches.get(rangee), cle = composee?.cle() ?? r.id, n = etat.lignes[cle]; composee?.compte(n ?? 0); const sens = rangee.contains(document.activeElement) ? document.activeElement.dataset.sens ?? 1 : null;
     const faire = (d) => { if (d > 0 && cle !== r.id && !etat.photos[cle]) { const v = composee.photo(); if (v) etat.photos[cle] = v; } const im = imageDe(cle); compter(cle, d); if (d > 0) lancer(im, depart()); };
     rangee.replaceChildren(n ? compteur(cle, faire) : el('button.bouton', { type: 'button', 'data-sens': 1, 'aria-label': `Ajouter une ${enToutes(cle)}`, onclick: () => faire(1) }, 'Ajouter'));
     if (sens !== null) (rangee.querySelector(`[data-sens="${sens}"]:not(:disabled)`) ?? rangee.querySelector('button')).focus({ preventScroll: true });
@@ -131,7 +131,7 @@ export function creerPanier({ hote, reduit, changer, derriere = () => [] }) {
   return {
     get ouvert() { return !comptoir.hidden; }, get etat() { return etat; }, get vue() { return vue; }, get actif() { return etat.actif; }, fermer,
     /** Pose « Ajouter » pour une pizza dans une rangée. depart() : { x, y, r }, d'où la pizza roule vers le sac.
-        composee : pour une pizza à la carte, { cle(), photo() } ; appeler repeindre(rangee) quand le choix change. */
+        composee : pour une pizza à la carte, { cle(), photo(), compte(n) } ; appeler repeindre(rangee) quand le choix change. */
     brancher(rangee, r, depart, composee) { if (branches.get(rangee)?.recette === r) return; branches.set(rangee, { recette: r, depart, composee }); peindreRangee(rangee); },
     repeindre(rangee) { if (branches.has(rangee)) peindreRangee(rangee); },
   };

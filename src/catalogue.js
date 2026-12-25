@@ -67,7 +67,7 @@ async function recomposer(choix, dUnCoup = false) {
   try { await p.composer(choix); } catch (e) { console.warn('à la carte', e); return; }
   if (reduit || dUnCoup) { p.finir(); dessiner(); } else reveiller();
 }
-const composee = { cle: () => atelier.cle(), photo() { // la vraie photo de la pizza telle qu'on l'a composée
+const composee = { cle: () => atelier.cle(), compte: (n) => atelier.compte(n), photo() { // la vraie photo de la pizza telle qu'on l'a composée
   const p = vive && moteur.pretes.get(ouverte); if (!p) return null; p.finir(); plateau.montrer(false); const image = moteur.photo(ouverte, 176); plateau.montrer(true); dessiner(); return image; } };
 function mesurer() {
   const s = scene.getBoundingClientRect(); const rayon = Math.min(s.width * 0.41, s.height * 0.43);
